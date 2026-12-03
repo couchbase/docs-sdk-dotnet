@@ -26,6 +26,37 @@ any changes to expected behavior are noted in the release notes that follow.
 
 
 
+=== Version 3.10.2 (03 December 2026)
+
+https://packages.couchbase.com/clients/net/3.10/Couchbase-Net-Client-3.10.2.zip[Download] |
+https://docs.couchbase.com/sdk-api/couchbase-net-client-3.10.2[API Reference] |
+https://www.nuget.org/packages/CouchbaseNetClient/3.10.2[Nuget]
+
+
+==== Fixed Issues
+
+* https://couchbasecloud.atlassian.net/browse/NCBC-4400[NCBC-4400]:
+When cluster nodes share one host name and differ only by port, as with Capella Private Link or a local Docker cluster, `PingAsync`, `DiagnosticsAsync` and cluster-level services now find every node before a bucket is opened.
+
+* https://couchbasecloud.atlassian.net/browse/NCBC-4339[NCBC-4339]:
+SCRAM authentication now verifies the server's signature and nonce, as RFC 5802 requires.
+
+* https://couchbasecloud.atlassian.net/browse/NCBC-4228[NCBC-4228]:
+The SASL server-final message is no longer logged at Information level.
+
+
+==== New Features and Behavioral Changes
+
+* https://couchbasecloud.atlassian.net/browse/NCBC-4359[NCBC-4359]:
+Projects that target .NET 8 or .NET 9 now get build warning `CBNET1001`, because 3.12.0 removes the `net8.0` build and those projects will then use the `netstandard2.1` build.
+To hide the warning, set `SuppressTfmSupportBuildWarnings` to `true`.
+
+* https://couchbasecloud.atlassian.net/browse/NCBC-4410[NCBC-4410]:
+Tracing: range scans now emit a span for each partition, the `get_cid` span is renamed `get_collection_id`, and several span attributes are corrected.
+A range scan that completes during its create step no longer throws `NullReferenceException`.
+
+
+
 === Version 3.10.1 (03 November 2026)
 
 https://packages.couchbase.com/clients/net/3.10/Couchbase-Net-Client-3.10.1.zip[Download] |
