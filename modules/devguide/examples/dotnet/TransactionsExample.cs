@@ -467,10 +467,9 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
 
             var options = new ClusterOptions()
             {
-                UserName = "Administrator",
-                Password = "password",
                 TransactionsConfig = transactionsConfig,
             };
+            options.WithPasswordAuthentication("Administrator", "password");
             var cluster = await Cluster.ConnectAsync("couchbase://your-ip", options).ConfigureAwait(false);
             var transactions = cluster.Transactions;
             try
