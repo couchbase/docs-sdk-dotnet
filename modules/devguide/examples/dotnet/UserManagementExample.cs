@@ -15,6 +15,7 @@ public class UserManagementExample
     private String bucketName = "travel-sample";
     private String testUsername = "cbtestuser";
     private String testPassword = "cbtestpassword";
+    private String newPassword = "cbtestnewpassword";
 
     public async Task ExampleAsync()
     {
@@ -25,6 +26,7 @@ public class UserManagementExample
         await Example1();
         // await Example2();
         await Example3();
+        await ChangePasswordExample();
         await Example4();
 
         await cluster.DisposeAsync();
@@ -120,6 +122,23 @@ public class UserManagementExample
 
         await userCluster.DisposeAsync();
         // end::usermanagement_3[]
+    }
+
+    public async Task ChangePasswordExample() {
+        // tag::change-password[]
+        var userCluster = await Cluster.ConnectAsync(
+            "couchbase://your-ip",
+            testUsername, testPassword);
+
+        await userCluster.Users.ChangeUserPasswordAsync(newPassword);
+        await userCluster.DisposeAsync();
+
+        // Connect again with the new password.
+        userCluster = await Cluster.ConnectAsync(
+            "couchbase://your-ip",
+            testUsername, newPassword);
+        // end::change-password[]
+        await userCluster.DisposeAsync();
     }
 
     public async Task Example4() {
