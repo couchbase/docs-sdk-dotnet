@@ -17,6 +17,14 @@ public class N1qlQueries
         // end::readonlyexample[]            
     }
 
+    public async Task TimeoutExample(ICluster cluster)
+    {
+        // tag::timeoutexample[]
+        var result = await cluster.QueryAsync<dynamic>("SELECT 1=1",
+            options => options.Timeout(TimeSpan.FromSeconds(10)));
+        // end::timeoutexample[]
+    }
+
     public async Task ClientContextIdExample(ICluster cluster)
     {
         // tag::clientcontextexample[]
