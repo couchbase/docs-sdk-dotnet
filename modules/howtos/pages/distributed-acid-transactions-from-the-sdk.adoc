@@ -273,6 +273,17 @@ If needed, transactions can optionally be configured at the point of creating th
 include::devguide:example$dotnet/TransactionsExample.cs[tag=config,indent=0]
 ----
 
+You can also configure a single transaction, by passing a `PerTransactionConfig` to `RunAsync`.
+Build it with `PerTransactionConfigBuilder`.
+Its settings override the global configuration for that transaction:
+
+[source,csharp]
+----
+include::devguide:example$dotnet/TransactionsExample.cs[tag=config-per-transaction,indent=0]
+----
+
+You can also set the timeout, metadata collection, and scan consistency for a single transaction.
+
 include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=config]
 
 == Additional Resources

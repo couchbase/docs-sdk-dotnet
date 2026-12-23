@@ -47,6 +47,21 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
             var cluster = await Cluster.ConnectAsync("couchbase://your-ip", options).ConfigureAwait(false);
             // end::config[]
         }
+
+        static async Task ConfigPerTransaction(ICluster cluster)
+        {
+            // tag::config-per-transaction[]
+            var perTransactionConfig = PerTransactionConfigBuilder.Create()
+                .DurabilityLevel(DurabilityLevel.PersistToMajority)
+                .Build();
+
+            await cluster.Transactions.RunAsync(async (ctx) =>
+            {
+                // Your transaction logic
+            }, perTransactionConfig).ConfigureAwait(false);
+            // end::config-per-transaction[]
+        }
+
         static async void ConfigExpired()
         {
             // tag::config-expiration[]
