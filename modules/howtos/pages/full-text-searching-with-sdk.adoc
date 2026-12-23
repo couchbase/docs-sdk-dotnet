@@ -34,6 +34,14 @@ We will perform a Search query here - see the <<vector-search>> section for exam
 Search queries are executed at Cluster level.
 As of Couchbase Server 7.6, they can also be executed at the Scope level.
 
+The examples search an index called `index-hotel-description`.
+
+:search-index: index-hotel-description
+:search-index-description:
+:search-index-scoped:
+
+include::{version-common}@sdk:shared:partial$search-index-prerequisites.adoc[]
+
 Here is a simple MatchQuery that looks for the text “swanky” using a defined index:
 
 [source,csharp]
@@ -113,6 +121,7 @@ The Search APIs exist at both the `Cluster` and `Scope` levels.
 This is because Search Service supports, as of Couchbase Server 7.6, a new form of "scoped index" in addition to the traditional "global index".
 
 It's important to use the `Cluster.SearchAsync()` for global indexes, and `Scope.SearchAsync()` for scoped indexes.
+To search a scoped index with `Cluster.SearchAsync()`, use its full name, such as `travel-sample.inventory.index-hotel-description`.
 (`Cluster.SearchQueryAsync()` is still available for compatibility with earlier versions of the SDK)
 
 

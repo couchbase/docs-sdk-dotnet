@@ -59,7 +59,7 @@ internal class SearchV2Examples
     async Task ScopedDateSearch(IScope scope)
     {
         // tag::scopedDateSearch[]
-        var searchResult = await scope.SearchAsync("index-name",
+        var searchResult = await scope.SearchAsync("index-hotel-description",
             SearchRequest.Create(
                 new DateRangeQuery()
                     .Start(DateTime.Parse("2021-01-01"), inclusive: true)
@@ -75,7 +75,7 @@ internal class SearchV2Examples
     async Task ScopedConjunctionSearch(IScope scope)
     {
         // tag::scopedConjunctionSearch[]
-        var searchResult = await scope.SearchAsync("index-name",
+        var searchResult = await scope.SearchAsync("index-hotel-description",
             SearchRequest.Create(
                 new ConjunctionQuery(
                     new DateRangeQuery()
@@ -97,7 +97,7 @@ internal class SearchV2Examples
         var mutationResult =  await collection.UpsertAsync("key",new {description = "swanky"});
         var mutationState = MutationState.From(mutationResult);
 
-        var searchResult = await cluster.SearchQueryAsync("travel-sample-index",new QueryStringQuery("swanky"),
+        var searchResult = await cluster.SearchQueryAsync("travel-sample.inventory.index-hotel-description",new QueryStringQuery("swanky"),
             new SearchOptions().ConsistentWith(mutationState));
         // end::scopedConsistentWithSearch[]
         foreach (var row in searchResult)
