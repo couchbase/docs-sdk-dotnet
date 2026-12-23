@@ -31,6 +31,7 @@
     <Compile Include="../../modules/howtos/examples/*.cs"
              Exclude="../../modules/howtos/examples/EncryptingUsingSdk.cs" />
     <Compile Include="../../modules/devguide/examples/dotnet/Analytics.cs" />
+    <Compile Include="../../modules/devguide/examples/dotnet/UserManagementExample.cs" />
     <Compile Include="../../modules/devguide/examples/dotnet/ConnectionBase.cs" />
     <Compile Include="../../modules/devguide/examples/dotnet/Cloud/Cloud.cs" />
   </ItemGroup>
