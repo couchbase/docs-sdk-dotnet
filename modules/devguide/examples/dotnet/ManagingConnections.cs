@@ -85,5 +85,17 @@ public class ManagingConnections
                 .WithCredentials("Administrator", "password"));
             // end::dnssrv[]
         }
+
+        {
+            Console.WriteLine("dnssrv-off");
+            // tag::dnssrv-off[]
+            var cluster = await Cluster.ConnectAsync(new ClusterOptions
+                {
+                    EnableDnsSrvResolution = false
+                }
+                .WithConnectionString("couchbases://example.com")
+                .WithCredentials("Administrator", "password"));
+            // end::dnssrv-off[]
+        }
     }
 }

@@ -421,6 +421,13 @@ If the DNS SRV records could not be loaded properly you’ll get the exception l
 
 Also, if you pass in more than one node, DNS SRV bootstrap will not be initiated and regular bootstrapping will occur.
 
+If you do not use DNS SRV records, you can turn off the lookup:
+
+[source,csharp]
+----
+include::devguide:example$dotnet/ManagingConnections.cs[tag=dnssrv-off,indent=0]
+----
+
 // Connecting to Couchbase Capella requires that `ClusterOptions.EnableTls` be set to true along with the `"couchbases://"` connection string pre-fix. Additionally, in certain situations `ClusterOptions.IgnoreRemoteCertificateNameMismatch` may also need to be true. Additionally, in certain situations `ClusterOptions.IgnoreRemoteCertificateNameMismatch` may also need to be true.
 
 
