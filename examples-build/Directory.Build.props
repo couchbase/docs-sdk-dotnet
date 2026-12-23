@@ -14,7 +14,7 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <IsPackable>false</IsPackable>
 
-    <CouchbaseSdkVersion>3.10.2</CouchbaseSdkVersion>
+    <CouchbaseSdkVersion>3.9.2</CouchbaseSdkVersion>
   </PropertyGroup>
 
   <ItemGroup>
