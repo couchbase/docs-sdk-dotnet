@@ -84,8 +84,8 @@ include::{version-common}@sdk:shared:partial$documents.adoc[tag=counters1]
 [source,C#,indent=0]
 ----
 var counterDocId = "counter-doc";
-// Increment by 1, creating doc if needed
-await collection.Binary.IncrementAsync(counterDocId);
+// Increment by 1, or create the document with the value 1 if it doesn't exist
+await collection.Binary.IncrementAsync(counterDocId, options => options.Initial(1));
 // Decrement by 1
 await collection.Binary.DecrementAsync(counterDocId);
 // Decrement by 5
