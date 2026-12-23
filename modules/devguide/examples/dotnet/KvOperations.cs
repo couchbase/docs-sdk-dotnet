@@ -121,6 +121,20 @@ public class KvOperations
         }
 
         {
+            // tag::tryget[]
+            using var result = await collection.TryGetAsync("document-key");
+            if (result.DocumentExists)
+            {
+                var content = result.ContentAs<dynamic>();
+            }
+            else
+            {
+                Console.WriteLine("Document not found");
+            }
+            // end::tryget[]
+        }
+
+        {
             // tag::touch[]
             await collection.TouchAsync("document-key", TimeSpan.FromSeconds(10));
             // end::touch[]

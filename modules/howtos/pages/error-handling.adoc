@@ -191,6 +191,9 @@ In this case you can catch it explicitly and handle it, while re-throwing all ot
 include::devguide:example$dotnet/ErrorHandling.cs[tag=getcatch,indent=0]
 ----
 
+TIP: If you expect many documents to be missing, use `TryGetAsync()` to avoid the exception.
+See xref:howtos:kv-operations.adoc#try-get[Retrieving documents that might not exist].
+
 Please refer to each individual method (https://docs.couchbase.com/sdk-api/couchbase-net-client/[API docs]) for more information about which exceptions are thrown on top of the `TimeoutException` and `RequestCanceledException`.
 
 Now that we've covered falling back to another method or propagating the error, we also need to touch on retrying. 
