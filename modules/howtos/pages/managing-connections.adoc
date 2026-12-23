@@ -78,14 +78,21 @@ A connection string may optionally be prefixed by either `"couchbase://"` or `"c
 == Connection Lifecycle
 
 Most of the high-level classes in the .NET SDK are designed to be safe for concurrent use by multiple threads.
-You will get the best performance if you share and reuse instances of `Cluster`, `Bucket`, `Scope`, and `Collection`, all of which are thread-safe.
 
-We recommend creating a single `Cluster` instance when your application starts up, and sharing this instance throughout your application.
-If you know at startup time which buckets, scopes, and collections your application will use, we recommend obtaining them from the `Cluster` at startup time and sharing those instances throughout your application as well.
+Create a single `Cluster` instance when your application starts up, and share it throughout your application.
+If you use <<connection-di,dependency injection>>, the library creates and shares the `Cluster` for you.
 
-Before your application stops, gracefully shut down the client by calling the `Dispose` method of each `Cluster` you created.
-In older applications this can be done in Application_Start and Application_End in your Global.asax file.
-For newer applictions we suggest using Dependency Injection and Startup.cs file.
+You do not need to cache `Bucket`, `Scope`, or `Collection` objects, because the SDK caches them.
+These objects are also thread-safe.
+When you call `BucketAsync()`, `Scope()`, or `Collection()` again with the same name, you get the same object.
+
+The first call to `BucketAsync()` for a bucket opens connections to it.
+If you know which buckets your application uses, call `BucketAsync()` for each one at startup, so that the first request does not wait for the connections.
+
+Every part of your application that uses a bucket shares the same `Bucket` object, so do not dispose it while the application is running.
+Before your application stops, call the `DisposeAsync` method of each `Cluster` you created.
+This also closes its buckets.
+In older applications, you can call `Dispose` in `Application_End` in your `Global.asax` file.
 
 
 [#connection-di]
@@ -109,8 +116,10 @@ include::devguide:example$dotnet/WebStartupDI.cs[tag=configureservices,indent=0]
 
 === Injecting Couchbase Buckets
 
-To get a couchbase bucket, simply inject `IBucketNamedProvider` and call `GetBucketAsync`.
-Be sure that you don't dispose the IBucket, it's a singleton that will be reused through the application.
+To get a bucket, inject `INamedBucketProvider` and call `GetBucketAsync` each time you need it.
+The library shares one `Cluster` and one `Bucket` for each bucket name, so you do not need to cache them.
+Do not dispose the `Cluster` or `Bucket` that a provider returns.
+To close them when your application stops, see <<shutdown,Shutdown>>.
 
 [source,csharp]
 ----
@@ -155,6 +164,7 @@ include::devguide:example$dotnet/HomeControllerDI2.cs[tag=IClusterProvider,inden
 
 Once you have done this you can use Cluster level services like Query and Analytics in your code.
 
+[#shutdown]
 === Shutdown
 
 During application shutdown it's best to close the Couchbase connections gracefully.
