@@ -79,6 +79,15 @@ The following example creates a `hello` bucket:
 include::devguide:example$dotnet/ProvisioningResourcesBuckets.cs[tag=createBucket,indent=0]
 ----
 
+include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=after-creation]
+
+`BucketAsync` throws an exception until the bucket is available, so retry it, and then wait for the bucket's services:
+
+[source,csharp]
+----
+include::devguide:example$dotnet/ProvisioningResourcesBuckets.cs[tag=waitForBucket,indent=0]
+----
+
 We can now get this bucket and update it to enable Flush:
 
 [source,csharp]
