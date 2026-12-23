@@ -130,9 +130,7 @@ include::{version-common}@sdk:shared:partial$n1ql-queries.adoc[tag=index-consist
 
 The following options are available:
 
-include::{version-common}@sdk:shared:partial$n1ql-queries.adoc[tag=index-consistency]
-
-// include::{version-common}@server:learn:page$services-and-indexes/indexes/index-replication.adoc[tag=scan_consistency]
+include::{version-server}@server:learn:page$services-and-indexes/indexes/index-replication.adoc[tag=scan_consistency]
 ////
 * `not_bounded`: Executes the query immediately, without requiring any consistency for the query.
 If index-maintenance is running behind, out-of-date results may be returned.
@@ -143,6 +141,12 @@ If index-maintenance is running behind, the query waits for it to catch up.
 
 For {sqlpp}, the default consistency is `not_bounded`.
 ////
+
+In the .NET SDK, set `not_bounded` or `request_plus` with the `ScanConsistency()` query option, which takes `QueryScanConsistency.NotBounded` or `QueryScanConsistency.RequestPlus`.
+For `at_plus`, use the `ConsistentWith()` query option instead, and pass it a `MutationState` made from the results of your writes: `MutationState.From(result)`.
+Set either option, not both.
+For an example, see xref:howtos:sqlpp-queries-with-sdk.adoc#scan-consistency[Scan Consistency].
+
 Consider the following snippet:
 
 [source,csharp]
