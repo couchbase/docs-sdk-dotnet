@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <Compile Include="../../modules/howtos/examples/logging/*.cs" />
+    <Compile Include="../../modules/devguide/examples/dotnet/logging/DebugLevel.cs" />
   </ItemGroup>
 
 </Project>

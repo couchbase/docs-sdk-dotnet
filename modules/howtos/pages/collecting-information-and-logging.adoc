@@ -26,6 +26,66 @@ Install-Package Serilog.Extensions.Logging.File -Version 2.0.0
 ----
 
 
+[#setting-the-log-level]
+== Setting the Log Level
+
+The SDK sends its log messages to the `ILoggerFactory` that you provide, so you set the log level there.
+By default, .NET logs messages at `Information` level and above.
+To see more detail about Couchbase operations, set the level to `Debug`.
+
+The following project connects to a cluster, reads a document, and writes the SDK's `Debug` messages to the console.
+It uses a local cluster with the `travel-sample` bucket; replace the connection string and credentials with your own.
+
+The project file:
+
+[source,xml,subs="+attributes"]
+----
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CouchbaseNetClient" Version="{sdk_current_version}" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.1" />
+  </ItemGroup>
+
+</Project>
+----
+
+`Program.cs`:
+
+[source,csharp]
+----
+include::devguide:example$dotnet/logging/DebugLevel.cs[]
+----
+
+`AddFilter` sets the level for log categories that start with `Couchbase`, and leaves your application's other logs at the default level.
+To set the same level for everything, use `SetMinimumLevel(LogLevel.Debug)` instead.
+
+If your application uses a host and Couchbase Dependency Injection, you can set the level in `appsettings.json`, with no code change:
+
+[source,json]
+----
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Couchbase": "Debug"
+    }
+  }
+}
+----
+
+The following examples write to a file with the Serilog file provider.
+In the generic host example, the `LogLevel.Debug` argument to `AddFile` sets the level.
+In the non-host example, set the level in both `AddFilter` and `AddFile`.
+
+For the full list of levels, see https://learn.microsoft.com/en-us/dotnet/core/extensions/logging#log-level[Log level^] in the Microsoft documentation.
+
+
 == Logging in a .NET Core Non-Host Application
 
 If you are not using a `Host`, and not using Dependency Injection, you can still configure a `ILoggerFactory` using the SDK. 
@@ -56,7 +116,7 @@ include::devguide:example$dotnet/logging/GenericHost.cs[tag=generic-host,indent=
 ----
 
 In the example above, `Host.ConfigureLogging` is called in the `CreateHostBuilder` method where we clear any previously registered logging providers (.NET registers a couple by default). 
-Then `AddConsole` is called to configure logging to the console which will be visible when you run the application.
+Then `AddFile` is called to write log messages at `Debug` level and above to a file in the `Logs` folder.
 
 Note that because we are using https://www.nuget.org/packages/Couchbase.Extensions.DependencyInjection/[Couchbase Dependency Injection^], we do not have to explicitly call `ClusterOptions.WithLogging(ILoggerFactory factory)` and pass in the `ILoggerFactory`; 
 this will be handled by https://www.nuget.org/packages/Couchbase.Extensions.DependencyInjection/[Couchbase Dependency Injection^] internally.
