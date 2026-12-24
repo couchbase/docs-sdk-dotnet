@@ -40,7 +40,7 @@ public class ProvisioningResourcesBuckets
                 {
                     bucket = await cluster.BucketAsync("hello");
                 }
-                catch (CouchbaseException) when (attempt < 10)
+                catch (Exception e) when (attempt < 10 && e is CouchbaseException or AggregateException)
                 {
                     await Task.Delay(TimeSpan.FromMilliseconds(200 * attempt));
                 }
