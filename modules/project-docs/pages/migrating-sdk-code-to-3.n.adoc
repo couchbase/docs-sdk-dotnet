@@ -938,4 +938,4 @@ Note that some options have been removed, and others have different ways to conf
 |`Serializer`                               |`Serializer`			
 |====
 
-include::{version-common}@sdk:shared:partial$archive.adoc[tag=migration]
+include::{version-common}@sdk:shared:partial$compat.adoc[tag=migration]
