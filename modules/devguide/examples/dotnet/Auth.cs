@@ -159,6 +159,24 @@ public class Auth
         }
 
         {
+            // tag::jwt-connect[]
+            // Replace GetTokenAsync() with code that gets a token from your identity provider.
+            var token = await GetTokenAsync();
+
+            var options = new ClusterOptions()
+                .WithConnectionString("couchbases://your-ip")
+                .WithJwtAuthentication(token);
+
+            var cluster = await Cluster.ConnectAsync(options);
+            // end::jwt-connect[]
+
+            // tag::jwt-refresh[]
+            var newToken = await GetTokenAsync();
+            ((IClusterAuthenticator)cluster).Authenticator(new JwtAuthenticator(newToken));
+            // end::jwt-refresh[]
+        }
+
+        {
             // tag::swap-authenticator[]
             var options = new ClusterOptions()
                 .WithConnectionString("couchbases://your-ip")
@@ -257,4 +275,6 @@ public class Auth
             // end::basic[]
         }
     }
+
+    private static Task<string> GetTokenAsync() => Task.FromResult("your-jwt");
 }
