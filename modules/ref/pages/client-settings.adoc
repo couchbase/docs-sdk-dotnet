@@ -318,6 +318,7 @@ When operations queue up, it opens more, up to `MaxKvConnections`.
 That way the SDK implicitly benefits from network batching characteristics when the workload increases.
 If you suspect based on profiling and benchmarking that the socket is saturated you can think about slightly increasing it to have more "parallel pipelines".
 This might be especially helpful if you need to push large documents through it.
+`NumKvConnections` and `MaxKvConnections` apply to each open bucket separately: every bucket has its own pool of connections to each node.
 // The recommendation is keeping it at 1 unless there is other evidence.
 +
 NOTE: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write] operations with Couchbase Server 6.5 and above require up to 16 kvEndpoints per node, for most efficient operation, unless the environment dictates something a little lower.
