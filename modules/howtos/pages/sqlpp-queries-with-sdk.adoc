@@ -68,6 +68,9 @@ include::devguide:example$dotnet//N1qlQueries.cs[tag=namedparameter2,indent=0]
 
 When performing a query, the response you receive is an `IQueryResult`. If no exception gets raised, the request succeeded and provides access to both the rows returned and also associated `QueryMetaData`.
 
+If a query fails, the SDK throws an exception, such as `ParsingFailureException` or `PlanningFailureException`.
+For what each error means, see xref:ref:error-codes.adoc[].
+
 A type parameter must be used with `QueryAsync`, that will specify the type of rows that will be returned. This can be as generic as using `dynamic` or you can specify a POCO of your choice. For example, any of these are valid:
 
 [source,csharp]
