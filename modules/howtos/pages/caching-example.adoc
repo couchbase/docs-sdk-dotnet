@@ -16,7 +16,7 @@ Our first basic endpoints will be a get and set call, using HTTP methods `GET` a
 public async Task<ActionResult<string>> Get(int id)
 {
     // get cache entry
-    var result = await _collection.GetAsync($"key:{id}");
+    using var result = await _collection.GetAsync($"key:{id}");
 
     // cache hit
     return result.ContentAs<string>();
@@ -52,7 +52,7 @@ public async Task<ActionResult<string>> Get(int id)
     try
     {
         // get cache entry
-        var result = await _collection.GetAsync($"key:{id}");
+        using var result = await _collection.GetAsync($"key:{id}");
 
         // cache hit
         value = result.ContentAs<string>();

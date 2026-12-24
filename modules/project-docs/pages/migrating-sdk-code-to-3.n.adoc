@@ -23,7 +23,7 @@ As an example here is a KeyValue document fetch:
 
 [source,csharp]
 ----
-IGetResult getResult = await collection.GetAsync("doc1");
+using IGetResult getResult = await collection.GetAsync("doc1");
 var docContent = getResult.ContentAs<dynamic>();
 ----
 
@@ -263,7 +263,7 @@ var cluster = await Cluster.ConnectAsync("127.0.0.1", "user", "pass");
 var bucket = await cluster.BucketAsync("travel-sample");
 var collection = bucket.DefaultCollection();
 
-var getResult = await collection.GetAsync("airline_10");
+using var getResult = await collection.GetAsync("airline_10");
 
 cluster.Dispose();
 ----
@@ -533,7 +533,7 @@ IOperationResult getResult = bucket.Get<dynamic>("mydoc-id", TimeSpan.FromMillis
 
 [source,csharp]
 ----
-IGetResult getaResult = await collection.GetAsync("mydoc-id", options => options.Timeout(TimeSpan.FromMilliseconds(2250)));
+using IGetResult getaResult = await collection.GetAsync("mydoc-id", options => options.Timeout(TimeSpan.FromMilliseconds(2250)));
 ----
 
 In SDK 2, the `GetFromReplica` method was available for replica reads, this has been split into two methods that simplify usage significantly.

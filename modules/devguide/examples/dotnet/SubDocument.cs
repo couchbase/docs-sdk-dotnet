@@ -85,7 +85,7 @@ await _collection.UpsertAsync("hotel_1368", document);
 {
     Console.WriteLine("exists:");
     // tag::exists[]
-    var result = await _collection.LookupInAsync("hotel_1368", specs =>
+    using var result = await _collection.LookupInAsync("hotel_1368", specs =>
         specs.Exists("geo.does_not_exist")
     );
 
@@ -96,7 +96,7 @@ await _collection.UpsertAsync("hotel_1368", document);
 {
     Console.WriteLine("combine:");
     // tag::combine[]
-    var result = await _collection.LookupInAsync("hotel_1368", specs => {
+    using var result = await _collection.LookupInAsync("hotel_1368", specs => {
         specs.Get("country");
         specs.Exists("geo.does_not_exist");
     });

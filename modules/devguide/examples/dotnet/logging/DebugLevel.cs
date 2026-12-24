@@ -21,7 +21,7 @@ class Program
         var scope = await bucket.ScopeAsync("inventory");
         var collection = await scope.CollectionAsync("airline");
 
-        var result = await collection.GetAsync("airline_10");
+        using var result = await collection.GetAsync("airline_10");
         Console.WriteLine(result.ContentAs<dynamic>());
     }
 }
