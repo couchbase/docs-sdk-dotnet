@@ -11,6 +11,7 @@
 :analytics-api-reference: pass:q[IAnalyticsIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.Cluster.html#Couchbase_Cluster_AnalyticsIndexes[`Cluster.AnalyticsIndexes`]]
 :search-api-reference: pass:q[ISearchIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.Cluster.html#Couchbase_Cluster_SearchIndexes[`Cluster.SearchIndexes`]]
 :collection-api-reference: pass:q[ICouchbaseCollectionManager -- https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.IBucket.html#Couchbase_IBucket_Collections[`Bucket.Collections`]]
+:eventing-api-reference: pass:q[IEventingFunctionManager -- https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.Cluster.html#Couchbase_Cluster_EventingFunctions[`Cluster.EventingFunctions`]]
 :view-api-reference: pass:q[IViewIndexManager -- https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.IBucket.html#Couchbase_IBucket_ViewIndexes[`Bucket.ViewIndexes`]]
 
 // one-view-update-warning common partial
@@ -37,6 +38,7 @@ Management operations in the SDK may be performed through several interfaces dep
 * {analytics-api-reference}
 * {search-api-reference}
 * {collection-api-reference}
+* {eventing-api-reference}
 * {view-api-reference}
 
 NOTE: When using a Couchbase version earlier than 6.5, you must create a valid Bucket connection using `Cluster.Bucket(name)` before you can use cluster level managers.
@@ -238,6 +240,16 @@ include::devguide:example$dotnet/QueryIndexManagerExample.cs[tag=drop-primary-or
 ----
 
 // * Search - note & link to Search page & API?
+
+== Eventing Management
+
+You can use the SDK to create, deploy, pause, resume, undeploy, and drop xref:server:eventing:eventing-overview.adoc[Eventing Functions], and to check their status.
+The manager to use depends on the xref:server:eventing:eventing-Terminologies.adoc#function-scope[Function Scope]:
+
+* https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.Cluster.html#Couchbase_Cluster_EventingFunctions[`Cluster.EventingFunctions`] manages functions with the Function Scope `+*.*+`.
+* https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.KeyValue.IScope.html#Couchbase_KeyValue_IScope_EventingFunctions[`Scope.EventingFunctions`] manages functions that belong to that scope.
+
+The xref:project-docs:compatibility.adoc#interface-stability[stability level] is Uncommitted for both APIs.
 
 == View Management
 
