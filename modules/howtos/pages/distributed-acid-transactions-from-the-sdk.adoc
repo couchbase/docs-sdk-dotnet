@@ -48,8 +48,9 @@ include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=requirem
 == Creating a Transaction
 
 The starting point is the `Transactions` object, which is a property of the `Cluster`.
-It is very important that an application ensures that only one of these is created per cluster, as it performs automated background clean-up processes that should not be duplicated.
-In a dependency injection context, this instance should be injected as a singleton.
+Each `Cluster` instance has one `Transactions` object, which runs a background xref:concept-docs:transactions-cleanup.adoc[cleanup] process.
+To avoid duplicating this process, create a single `Cluster` instance and xref:howtos:managing-connections.adoc#connection-lifecycle[share it throughout your application].
+Multiple applications, and multiple instances of an application, can run transactions on the same cluster, and they share the cleanup work.
 
 [source,csharp]
 ----
