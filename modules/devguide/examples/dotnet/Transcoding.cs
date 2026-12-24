@@ -22,6 +22,19 @@ public class Transcoding
         var scope = await bucket.ScopeAsync("inventory");
         var collection = await scope.CollectionAsync("default");
     
+        // tag::stored-fields[]
+        var account = new Account
+        {
+            Username = "jsmith",
+            Email = "jsmith@example.com",
+            SessionId = "a1b2c3"
+        };
+
+        await collection.UpsertAsync("account-jsmith", account);
+
+        // Stored document: {"username":"jsmith","email":"jsmith@example.com"}
+        // end::stored-fields[]
+
         // tag::raw-json-encode[]
         var userBytes = JsonSerializer.SerializeToUtf8Bytes(new User
         {
@@ -142,6 +155,17 @@ public class User
 
     public int Age { get; set; }
 }
+
+// tag::stored-fields-class[]
+public class Account
+{
+    public string Username { get; set; }
+    public string Email { get; set; }
+
+    [Newtonsoft.Json.JsonIgnore]
+    public string SessionId { get; set; }
+}
+// end::stored-fields-class[]
 
 // tag::msg-pack-poco[]
 [MessagePackObject]
