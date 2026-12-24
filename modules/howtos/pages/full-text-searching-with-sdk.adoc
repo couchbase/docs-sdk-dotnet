@@ -83,6 +83,18 @@ For information about pagination in Search responses, see xref:server:fts:fts-se
 ====
 
 
+[#match-operator]
+=== Match Operator
+
+A match query for more than one word finds documents that contain any of the words.
+To find only documents that contain all of them, set the operator to `MatchOperator.And`.
+The words can be in any order.
+
+[source,csharp]
+----
+include::devguide:example$dotnet/Search.cs[tag=scopedMatchOperatorSearch,indent=0]
+----
+
 == Working with Results
 
 The result of a search query has three components: hits, facets, and metdata.
@@ -103,6 +115,19 @@ include::devguide:example$dotnet/Search.cs[tag=scopedEnumerateHits,indent=0]
 include::devguide:example$dotnet/Search.cs[tag=scopedEnumerateFacets,indent=0]
 ----
 
+[#locations]
+=== Locations
+
+To find out where each match is, set `IncludeLocations(true)`.
+Each hit's `Locations` then gives the field, the term, its position, and its start and end offsets in bytes.
+
+[source,csharp]
+----
+include::devguide:example$dotnet/Search.cs[tag=scopedLocationsSearch,indent=0]
+----
+
+TIP: To get locations, the index must include term vectors for the field.
+If you're not getting the results you expect, check the index definition.
 
 == Consistency
 

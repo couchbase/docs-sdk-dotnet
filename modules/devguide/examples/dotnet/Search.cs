@@ -90,6 +90,38 @@ internal class SearchV2Examples
         }
     }
 
+    async Task ScopedMatchOperatorSearch(IScope scope)
+    {
+        // tag::scopedMatchOperatorSearch[]
+        var searchResult = await scope.SearchAsync("index-hotel-description",
+            SearchRequest.Create(
+                new MatchQuery("swanky hotel").MatchOperator(MatchOperator.And)),
+            new SearchOptions().Limit(10));
+        // end::scopedMatchOperatorSearch[]
+        foreach (var row in searchResult)
+        {
+            Log.Information("result: {row}", row.Id);
+        }
+    }
+
+    async Task ScopedLocationsSearch(IScope scope)
+    {
+        // tag::scopedLocationsSearch[]
+        var searchResult = await scope.SearchAsync("index-hotel-description",
+            SearchRequest.Create(
+                new MatchQuery("swanky")),
+            new SearchOptions().IncludeLocations(true));
+
+        foreach (var hit in searchResult.Hits)
+        {
+            // Locations is a JSON object: field name, then term, then a list of locations.
+            // Each location has pos, start, end, and array_positions.
+            string? locations = hit.Locations?.ToString();
+            Log.Information("Hit: {id}: {locations}", hit.Id, locations);
+        }
+        // end::scopedLocationsSearch[]
+    }
+
     async Task ScopedConsistentWithSearch(IScope scope, ICluster cluster)
     {
         var collection = scope.Collection("hotel");
