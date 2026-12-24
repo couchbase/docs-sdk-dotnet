@@ -190,6 +190,15 @@ await _collection.UpsertAsync("some_doc",
 }
 
 {
+    Console.WriteLine("array-replace:");
+    // tag::array-replace[]
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.Replace("public_likes[0]", "Mike Rutherford")
+    );
+    // end::array-replace[]
+}
+
+{
     Console.WriteLine("counter-inc:");
     // tag::counter-inc[]
     ulong increment = 1;
