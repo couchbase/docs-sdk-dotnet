@@ -56,6 +56,35 @@ This table summarizes that information, and this more concise form will be used 
 |JSON
 |===
 
+[#choosing-which-fields-to-store]
+=== Choosing Which Fields to Store
+
+To store some properties of an object and leave out the rest, add a `[JsonIgnore]` attribute to each property to leave out.
+Use the attribute from the JSON library that your serializer uses:
+
+* `Newtonsoft.Json.JsonIgnore` for `DefaultSerializer`
+* `System.Text.Json.Serialization.JsonIgnore` for `SystemTextJsonSerializer`
+
+Both attributes have the same short name, so check which namespace your code imports.
+A serializer stores a property that has the other library's attribute.
+
+This class stores `Username` and `Email` with the default serializer, and leaves out `SessionId`:
+
+[source,csharp]
+----
+include::devguide:example$dotnet/Transcoding.cs[tag=stored-fields-class,indent=0]
+----
+
+Write the object as usual:
+
+[source,csharp]
+----
+include::devguide:example$dotnet/Transcoding.cs[tag=stored-fields,indent=0]
+----
+
+When you replace a document, the new JSON becomes the whole document, so any field that you leave out is removed.
+To read or change some fields of a stored document, use xref:howtos:subdocument-operations.adoc[Sub-Document operations].
+
 == RawJsonTranscoder
 The RawJsonTranscoder provides the ability for the application to explicitly specify that the data they are storing or retrieving is JSON.
 This transcoder does not accept a serializer, and always performs straight pass through of the data to the server.
