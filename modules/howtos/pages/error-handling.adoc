@@ -284,7 +284,7 @@ Please also note that at this point in time the `RetryReason` enum is marked as 
 
 | SocketNotAvailable
 | true
-| At the time of dispatch there was no endpoint available to dispatch to.
+| The SDK did not send the Key/Value operation, because the connection it was using to reach the node was closed or closing.
 
 | CircuitBreakerOpen
 | true
