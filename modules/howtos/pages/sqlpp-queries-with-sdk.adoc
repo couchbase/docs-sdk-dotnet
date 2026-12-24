@@ -39,29 +39,29 @@ Positional parameters use a numbered placeholder for substitution and named para
 A named or positional parameter can be used in the WHERE, LIMIT or OFFSET clauses of a query.
 
 .Positional parameter example:
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=positional]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=positional,indent=0]
 ----
 
 .Named parameter example:
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=namedparameter]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=namedparameter,indent=0]
 ----
 
 == Handling Results
 
 In most cases your query will return more than one result, and you may be looking to iterate over those results:
 
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=namedparameter]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=namedparameter,indent=0]
 ----
 
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=namedparameter2]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=namedparameter2,indent=0]
 ----
 
 == Query Results
@@ -70,9 +70,9 @@ When performing a query, the response you receive is an `IQueryResult`. If no ex
 
 A type parameter must be used with `QueryAsync`, that will specify the type of rows that will be returned. This can be as generic as using `dynamic` or you can specify a POCO of your choice. For example, any of these are valid:
 
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=queryresultexample]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=queryresultexample,indent=0]
 ----
 
 The `QueryMetaData` object (e.g. returned from `result.MetaData`) provides insight into some basic profiling/timing information as well as information like the clientContextId.
@@ -92,9 +92,9 @@ The `QueryMetaData` object (e.g. returned from `result.MetaData`) provides insig
 
 For example, here is how you can print the executionTime of a query:
 
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=executiontime]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=executiontime,indent=0]
 ----
 
 == Query Options
@@ -132,44 +132,44 @@ Setting a staleness parameter for queries, with `scan_consistency`, enables a tr
 * A {sqlpp} query using the default *Not Bounded* Scan Consistency will not wait for any indexes to finish updating before running the query and returning results, meaning that results are returned quickly, but the query will not return any documents that are yet to be indexed.
 
 .ScanConsistency (NotBounded)
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=notbounded]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=notbounded,indent=0]
 ----
 
 * With Scan Consistency set to *RequestPlus*, all document changes and index updates are processed before the query is run.
 Select this when consistency is always more important than performance.
 
 .ScanConsistency (RequestPlus)
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=requestplus]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=requestplus,indent=0]
 ----
 
 * For a middle ground, *AtPlus* is a "read your own write" (RYOW) option, which means it just waits for the new documents that you specify to be indexed, rather than an entire index of multiple documents.
 
 .ScanConsistency (AtPlus/RYOW example)
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=atplus]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=atplus,indent=0]
 ----
 
 === Client Context Id
 
 The SDK will always send a client context ID with each query, even if none is provided by the user. By default a UUID/GUID will be generated that is mirrored back from the query engine and can be used for debugging purposes. A custom string can always be provided if you want to introduce application-specific semantics into it. For example, in a network dump it will show up with a certain identifier). Whatever is chosen, make sure it is unique enough that different queries can be distinguished during debugging or monitoring.
 
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=clientcontextexample]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=clientcontextexample,indent=0]
 ----
 
 === Readonly
 
 If the query is marked as readonly, both the server and the SDK can improve processing of the operation. On the client side, the SDK can be more liberal with retries because it can be sure that there are no state-mutating side-effects happening. The query engine will ensure that no data is actually mutated when parsing and planning the query.
 
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=readonlyexample]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=readonlyexample,indent=0]
 ----
 
 === Timeout
@@ -177,9 +177,9 @@ include::devguide:example$dotnet//N1qlQueries.cs[tag=readonlyexample]
 Use the `Timeout` option to set how long the SDK waits for a query.
 If you don't set it, the SDK uses the xref:ref:client-settings.adoc#timeout-options-reference[Query Timeout] client setting, which is 75 seconds by default.
 
-[source,csharp,indent=0]
+[source,csharp]
 ----
-include::devguide:example$dotnet//N1qlQueries.cs[tag=timeoutexample]
+include::devguide:example$dotnet//N1qlQueries.cs[tag=timeoutexample,indent=0]
 ----
 
 When the time runs out, the SDK throws a `Couchbase.Core.Exceptions.TimeoutException`.
@@ -207,14 +207,14 @@ of .NET, this is not necessary and the option isn't necessary.
 
 == Querying at Scope Level
 
-From version 3.0.5 of the .NET SDK, it is possible to query off the xref:{version-server}@server:learn:data/scopes-and-collections.adoc[`Scope` level] _with the Couchbase Server release 7.0_ onwards,
-using the `QueryOptions() {QueryContext = "namespace:bucket:scope:collection"}` method.
+To query the collections in a xref:{version-server}@server:learn:data/scopes-and-collections.adoc[scope], use the `scope.QueryAsync()` method.
+The SDK sends the bucket and scope with the query, so the statement needs the collection name alone.
 
 The following code snippet shows how to run a query to fetch 10 random rows from `travel-sample.inventory` and print the results.
 
 [source,csharp]
 ----
-include::devguide:example$dotnet//ScopeQueries.cs[tag=scope]
+include::devguide:example$dotnet//ScopeQueries.cs[tag=scope,indent=0]
 ----
 
 A complete list of `QueryOptions` can be found in the https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.Query.QueryOptions.html[API docs].
