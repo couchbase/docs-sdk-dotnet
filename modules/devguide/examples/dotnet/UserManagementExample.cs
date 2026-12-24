@@ -133,7 +133,8 @@ public class UserManagementExample
         await userCluster.Users.ChangeUserPasswordAsync(newPassword);
         await userCluster.DisposeAsync();
 
-        // Connect again with the new password.
+        // Give the new password a moment to apply, then connect again.
+        await Task.Delay(TimeSpan.FromSeconds(1));
         userCluster = await Cluster.ConnectAsync(
             "couchbase://your-ip",
             testUsername, newPassword);
