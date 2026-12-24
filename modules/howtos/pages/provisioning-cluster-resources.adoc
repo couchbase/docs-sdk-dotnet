@@ -175,7 +175,6 @@ include::devguide:example$dotnet/CollectionManager.cs[tag=listing-scope-collecti
 
 == Index Management
 
-// TODO - DOC-11416 All SDKs need to use the new collection level API
 include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=index-management-intro]
 
 === QueryIndexManager
@@ -189,6 +188,8 @@ include::devguide:example$dotnet/QueryIndexManagerExample.cs[tag=creating-index-
 ----
 
 NOTE: The `ICollectionQueryIndexManager` can only manage indexes in the keyspace it's set on. You must create another Query Manager interface to manage indexes on a different keyspace.
+
+The xref:project-docs:compatibility.adoc#interface-stability[stability level] of this API is Volatile.
 
 include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=query-index-manager-intro]
 
