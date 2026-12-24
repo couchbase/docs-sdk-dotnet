@@ -451,6 +451,9 @@ _plus_ it waits for the K-V (data) sockets to be ready.
 include::devguide:example$dotnet/ClusterExample.cs[tag=waitUntilReadyBucket,indent=0]
 ----
 
+By default, `WaitUntilReadyAsync` waits for all available services.
+To wait for the services your application uses, pass them in https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.Diagnostics.WaitUntilReadyOptions.html[`WaitUntilReadyOptions`], for example `new WaitUntilReadyOptions().ServiceTypes(ServiceType.KeyValue, ServiceType.Query)`.
+
 Other timeout issues may occur when using the SDK located geographically separately from the Couchbase Server cluster -- this is xref:project-docs:compatibility#network-requirements[not recommended].
 See the xref:#working-in-the-cloud[Cloud section] below for some suggestions of settings adjustments.
 
