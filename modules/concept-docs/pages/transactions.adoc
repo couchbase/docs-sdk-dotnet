@@ -23,9 +23,9 @@ include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tags=intro]
 include::devguide:example$dotnet/TransactionsExample.cs[tag=create-simple,indent=0]
 ----
 
-include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tags=mechanics;!integrated-sdk-cleanup-process]
+include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tags=mechanics;!library-cleanup-process]
 
-TIP: Committing is automatic: if there is no explicit call to `ctx.CommitAsync()` at the end of the transaction logic callback, and no exception is thrown, it will be committed.
+TIP: Committing is automatic: if the transaction logic callback finishes and no exception is thrown, the transaction is committed.
 
 === Rollback
 
@@ -45,7 +45,7 @@ include::devguide:example$dotnet/TransactionsExample.cs[tag=rollback-cause,inden
 
 == Transaction Operations
 
-include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tags=query;!integrated-sdk-begin-transaction]
+include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tags=query;!library-begin-transaction]
 
 == Custom Metadata Collections
 
@@ -56,5 +56,5 @@ include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=custom-m
 include::devguide:example$dotnet/TransactionsExample.cs[tag=custom-metadata,indent=0]
 ----
 
-include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=custom-metadata-2]
+include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=integrated-sdk-custom-metadata-2]
 
