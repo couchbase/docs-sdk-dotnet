@@ -195,7 +195,8 @@ include::devguide:example$dotnet/ErrorHandling.cs[tag=getcatch,indent=0]
 TIP: If you expect many documents to be missing, use `TryGetAsync()` to avoid the exception.
 See xref:howtos:kv-operations.adoc#try-get[Retrieving documents that might not exist].
 
-Please refer to each individual method (https://docs.couchbase.com/sdk-api/couchbase-net-client/[API docs]) for more information about which exceptions are thrown on top of the `TimeoutException` and `RequestCanceledException`.
+For the exceptions that common operations can throw on top of the `TimeoutException` and `RequestCanceledException`, see <<errors-by-operation,Errors by Operation>>.
+For the methods themselves, see the https://docs.couchbase.com/sdk-api/couchbase-net-client/[API reference].
 
 Now that we've covered falling back to another method or propagating the error, we also need to touch on retrying. 
 As mentioned previously, the SDK will retry as much as it can, but in some cases it cannot know if an operation is retryable or not without the additional context you have as an application developer. 
@@ -263,6 +264,72 @@ If in doubt, check the implementation of the `BestEffortRetryStrategy` for guida
 
 
 == Reference
+
+[#errors-by-operation]
+=== Errors by Operation
+
+Any operation can throw a <<TimeoutException>>.
+
+The following table lists the other exceptions to expect from common operations:
+
+[cols="2,3"]
+|===
+| Operation | Exceptions
+
+| `GetAsync`, `TouchAsync`, `GetAndTouchAsync`
+| `DocumentNotFoundException`
+
+| `ExistsAsync`
+| None for a missing document: `Exists` on the result is `false`
+
+| `InsertAsync`
+| `DocumentExistsException`, `ValueToolargeException`
+
+| `UpsertAsync`
+| `ValueToolargeException`
+
+| `ReplaceAsync`
+| `DocumentNotFoundException`, `CasMismatchException`, `ValueToolargeException`
+
+| `RemoveAsync`
+| `DocumentNotFoundException`, `CasMismatchException`
+
+| `GetAndLockAsync`
+| `DocumentNotFoundException`
+
+| `UnlockAsync`
+| `DocumentNotFoundException`, `CasMismatchException`, `DocumentNotLockedException`
+
+| `LookupInAsync`
+| `DocumentNotFoundException`.
+For a missing path, `ContentAs` on the result throws `PathNotFoundException`
+
+| `MutateInAsync`
+| `DocumentNotFoundException`, `CasMismatchException`, `PathNotFoundException`, `PathExistsException`, `PathMismatchException`, `ValueInvalidException`
+
+| `Binary.AppendAsync`, `Binary.PrependAsync`
+| `DocumentNotFoundException`, `CasMismatchException`
+
+| `Binary.IncrementAsync`, `Binary.DecrementAsync` without an initial value
+| `DocumentNotFoundException`
+
+| Any write with a durability level
+| `DurabilityImpossibleException`, `DurabilityAmbiguousException`
+
+| `QueryAsync`
+| `ParsingFailureException`, `PlanningFailureException`, `IndexNotFoundException`, `AuthenticationFailureException`, `IndexFailureException`.
+A missing keyspace gives `IndexFailureException`.
+Statements that change data: `DocumentExistsException`, `CasMismatchException`, `DmlFailureException`
+
+| `AnalyticsQueryAsync`
+| `ParsingFailureException`, `CompilationFailureException`, `DatasetNotFoundException`
+
+| `SearchAsync`
+| `IndexNotFoundException`
+|===
+
+If another client has locked the document, the SDK retries a write or a `GetAndLockAsync` until the lock ends or the operation times out.
+The retry reason in the `TimeoutException` is `KvLocked`.
 
 === RetryReasons
 
