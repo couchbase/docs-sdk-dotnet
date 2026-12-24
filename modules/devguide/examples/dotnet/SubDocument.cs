@@ -253,5 +253,26 @@ async Task CasAsync() {
 }
 
 await CasAsync();
+
+{
+    Console.WriteLine("xattr-write:");
+    // tag::xattr-write[]
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.Upsert("audit.reviewed_by", "jsmith", createPath: true, isXattr: true)
+    );
+    // end::xattr-write[]
+}
+
+{
+    Console.WriteLine("xattr-read:");
+    // tag::xattr-read[]
+    using var result = await _collection.LookupInAsync("hotel_1368", specs =>
+        specs.Get("audit.reviewed_by", isXattr: true)
+    );
+
+    string reviewer = result.ContentAs<string>(0);
+    WriteLine(reviewer); // jsmith
+    // end::xattr-read[]
+}
     }
 }
