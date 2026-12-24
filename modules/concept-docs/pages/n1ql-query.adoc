@@ -20,12 +20,7 @@ Do not turn off the `AdHoc` flag for _every_ query to Server 6.0 and earlier, si
 
 [source,csharp]
 ----
-var result = await cluster.QueryAsync<dynamic>(
-    "select count(*) from `travel-sample`.inventory.airport where country = ?",
-    options =>
-        options.Parameter("Country")
-        .AdHoc(false);
-);
+include::example$PreparedStatement.cs[tag=prepared-statement,indent=0]
 ----
 
 CAUTION: *When running an application using Prepared Statements through the .NET SDK* -- if you plan to upgrade Couchbase Server from 6.0.x or earlier to 6.5.0 or later, and are running a version of the .NET SDK prior to xref:project-docs:sdk-release-notes.adoc#version-3-0-1-13-may-2020[3.0.1], you will need to xref:{version-common}@server:install:upgrade-strategy-for-features.adoc#prepared-statements[restart the app or otherwise work around] a change in the Server's behaviour.
