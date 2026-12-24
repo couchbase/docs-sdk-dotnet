@@ -151,6 +151,7 @@ var options = new ClusterOptions { EnableTls = true }
     });
 ----
 
+[[EnableTls]]
 Name: *Enabling Secure Connections*::
 Cluster Option: `EnableTls(boolean)`
 +
@@ -162,6 +163,7 @@ This feature requires the Enterprise Edition of Couchbase Server 3.0 or later.
 If TLS is enabled you must also specify the trusted certificates by calling exactly one of `trustCertificate`, `trustCertificates`, or `trustManagerFactory`.
 Please see the xref:howtos:managing-connections.adoc[Managing Connections] section for more details on how to set it up properly.
 
+[[WithCertificateAuthentication]]
 Name: *With Certificate Authentication*::
 Cluster Option: `WithCertificateAuthentication(ICertificateFactory)`
 +
@@ -170,6 +172,7 @@ Default: none
 Authenticates with the client certificates that the `ICertificateFactory` provides.
 Calling this method also sets `EnableTls` to `true`.
 
+[[EnableCertificateRevocation]]
 Name: *Enable Certificate Revocation*::
 Cluster Option: `EnableCertificateRevocation(boolean)`
 +
@@ -177,6 +180,7 @@ Default:  `false`
 +
 A Boolean value that specifies whether the certificate revocation list is checked during authentication.
 
+[[WithPasswordAuthentication]]
 Name: *With Password Authentication*::
 Cluster Option: `WithPasswordAuthentication(string, string)`
 +
@@ -185,6 +189,7 @@ Default: none
 Applies the username and password for authentication.
 Call this method after you set the connection string and `EnableTls`.
 
+[[TlsSettings.EnabledSslProtocols]]
 Name: *Enabled SSL Protocols*::
 ClusterOption: `TlsSettings.EnabledSslProtocols(SslProtocols)`
 +
@@ -193,6 +198,7 @@ Default: `TLS1.2` and `TLS1.3` for .NET6 and greater; `TLS1.2` for earlier .NET 
 Defines the possible TLS protocols to use.
 The underlying OS will always pick the highest supported version.
 
+[[EnabledTlsCipherSuites]]
 Name: *Enabled TLS Cipher Suites*::
 +
 Default: `EnabledTlsCipherSuites(TlsCipherSuite)`
@@ -201,6 +207,7 @@ List of enabled TLS Cipher Suites.
 If not set, will use default .NET Cipher Suites defined by the OS.
 Supported by .NET 3.1 or greater.
 
+[[ForceIpAsTargetHost]]
 Name: *Force IP As Target Host*::
 ClusterOption: `ForceIpAsTargetHost(boolean)`
 +
@@ -210,6 +217,7 @@ If `ForceIpAsTargetHost` is true, send the IP as the target host during TLS auth
 If `ForceIpAsTargetHost` is false, then mimic the default SDK2 behavior;
 the hostname or IP as defined by the server will be sent as the target host during TLS authentication.
 
+[[TlsSettings.KvCertificateValidationCallback]]
 Name: *Key Value Remote Certificate Validation*::
 ClusterOption: `TlsSettings.KvCertificateValidationCallback(RemoteCertificateValidationCallback)`
 +
@@ -220,6 +228,7 @@ If this method returns `true`, then the certificate will be accepted.
 While it can be handy to simply return `true` for development against self-signed certificates,
 such a shortcut should never be used against a public-facing or production system.
 
+[[TlsSettings.HttpCertificateValidationCallback]]
 Name: *HTTP Remote Certificate Validation*::
 ClusterOption: `TlsSettings.HttpCertificateValidationCallback(RemoteCertificateValidationCallback)`
 +
@@ -228,6 +237,7 @@ Default: `null` - if `null` and certificate authentication is enabled this value
 The default `RemoteCertificateValidationCallback` called by .NET to validate the TLS/SSL certificates being used for HTTP services (Query, FTS, Analytics, etc).
 If this method returns `true`, then the certificate will be accepted.
 
+[[TlsSettings.KvIgnoreRemoteCertificateNameMismatch]]
 Name: *Key Value Ignore Remote Certificate Name Mismatch*::
 ClusterOption: `TlsSettings.KvIgnoreRemoteCertificateNameMismatch(boolean)`
 +
@@ -237,6 +247,7 @@ Ignore `CertificateNameMismatch` and `CertificateChainMismatch` for Key/Value op
 Intended for development purposes only.
 Does *NOT* affect anything other than the name mismatch, such as an untrusted root or an expired certificate.
 
+[[TlsSettings.HttpIgnoreRemoteCertificateNameMismatch]]
 Name: *HTTP Ignore Remote Certificate Name Mismatch*::
 ClusterOption: `TlsSettings.HttpIgnoreRemoteCertificateNameMismatch(boolean)`
 +
@@ -268,6 +279,7 @@ var options = new ClusterOptions()
 };
 ----
 
+[[EnableDnsSrvResolution]]
 Name: *DNS SRV Enabled*::
 Cluster Option: `EnableDnsSrvResolution(boolean)`
 +
@@ -277,6 +289,7 @@ Default:  `true`
 Gets the bootstrap node list from a DNS SRV record.
 See the xref:howtos:managing-connections.adoc#using-dns-srv-records[Connection Management] section for more information on how to use it properly.
 
+[[EnableMutationTokens]]
 Name: *Mutation Tokens Enabled*::
 Cluster Options: `EnableMutationTokens(boolean)`
 +
@@ -286,6 +299,7 @@ Default:  `true`
 Mutation tokens allow enhanced durability requirements as well as advanced {sqlpp} (formerly N1QL) querying capabilities.
 Set this to `false` if you do not require these features and wish to avoid the associated overhead.
 
+[[EnableTcpKeepAlives]]
 Name: *Socket Keepalive*::
 Cluster Option: `EnableTcpKeepAlives(boolean)`
 +
@@ -294,6 +308,7 @@ Default:  `true`
 
 If enabled, the client periodically sends a TCP keepalive to the server to prevent firewalls and other network equipment from dropping idle TCP connections.
 
+[[TcpKeepAliveTime]]
 Name: *Socket Keepalive Interval*::
 Cluster Option: `TcpKeepAliveTime(TimeSpan)`
 +
@@ -306,6 +321,7 @@ The idle time after which a TCP keepalive gets fired.
 NOTE: This setting only propagates to the OS on Linux when the epoll transport is used.
 On all other platforms, the OS-configured time is used (and you need to tune it there if you want to override the default interval).
 
+[[NumKvConnections]]
 Name: *Key/Value Endpoints per Node*::
 Cluster Option: https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.ClusterOptions.html#Couchbase_ClusterOptions_NumKvConnections[`NumKvConnections(int)`]
 +
@@ -323,6 +339,7 @@ This might be especially helpful if you need to push large documents through it.
 +
 NOTE: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write] operations with Couchbase Server 6.5 and above require up to 16 kvEndpoints per node, for most efficient operation, unless the environment dictates something a little lower.
 
+[[MaxKvConnections]]
 Name: *Max Key/Value Endpoints per Node*::
 Cluster Option: https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.ClusterOptions.html#Couchbase_ClusterOptions_MaxKvConnections[`MaxKvConnections(int)`]
 +
@@ -331,6 +348,7 @@ Default: `5`
 
 The maximum number of KV connections per Node. It is recommended to keep it relatively low and only increase it if profiling clearly shows a bottleneck, as a higher maximum may put more strain on the server and harm performance.
 
+[[MaxHttpConnections]]
 Name: *Max HTTP Endpoints per Service per Node*::
 Cluster Option: `MaxHttpConnections(int)`
 +
@@ -340,6 +358,7 @@ Default:  `5`
 Each service (except the Key/Value service) has a separate dynamically sized pool of HTTP connections for issuing requests.
 This setting puts an upper bound on the number of HTTP connections in each pool.
 
+[[EnableConfigPolling]]
 Name: *Enable Config Poll*::
 Cluster Option: `EnableConfigPolling(boolean)`
 +
@@ -348,6 +367,7 @@ Default:  `true`
 
 Enables Configuration `heartbeat` checks.
 
+[[ConfigPollInterval]]
 Name: *Config Poll Interval*::
 Cluster Option: `ConfigPollInterval(TimeSpan)`
 +
@@ -356,6 +376,7 @@ Default:  `2.5s`
 The interval at which the client fetches cluster topology information in order to proactively detect changes.
 `EnableConfigPolling` should be set to true to leverage this setting.
 
+[[EnableExpect100Continue]]
 Name: *Enable Expect 100-Continue*::
 ClusterOption: `EnableExpect100Continue(boolean)`
 +
@@ -364,6 +385,7 @@ Default:`false`
 
 Gets or sets a value that indicates if the `Expect` header for an HTTP request contains `Continue`.
 
+[[DnsResolver]]
 Name: *DNS Revolver*::
 Cluster Option: `DnsResolver(IDnsResolver)`
 +
@@ -376,6 +398,7 @@ Provide a custom `IDnsResolver` for DNS SRV resolution.
 
 Bootrapping is the initial process of the client connecting to a server cluster.
 
+[[BootstrapPollInterval]]
 Name: *Bootstrap Poll Interval*::
 ClusterOption: `BootstrapPollInterval(TimeSpan)`
 +
@@ -384,6 +407,7 @@ Default: `2.5s`
 
 Used for checking that the SDK has bootstrapped and potentially retrying if not.  
 
+[[BootstrapHttpPortTls]]
 Name: *Bootstrap HTTP TLS Port*::
 ClusterOption: `BootstrapHttpPortTls(int)`
 +
@@ -393,6 +417,7 @@ Default: `18091`
 Port used for TLS HTTP bootstrapping fallback if other bootstrap methods are not available.
 Do not change unless the Couchbase server default ports have be changed.
 
+[[BootstrapHttpPort]]
 Name: *Bootstrap HTTP Port*::
 ClusterOption: `BootstrapHttpPort(int)`
 +
@@ -404,6 +429,7 @@ Do not change unless the Couchbase server default ports have be changed.
 
 === Compression Options
 
+[[WithCompressionAlgorithm]]
 Name: *With Compression Algorithm*::
 Cluster Option:`WithCompressionAlgorithm(ICompressionAlgorithm)`
 +
@@ -412,6 +438,7 @@ Default: `null`
 
 Provide a custom `ICompressionAlgorithm` for key/value body compression.
 
+[[Compression]]
 Name: *Compression*::
 Cluster Option: Compression(boolean)
 +
@@ -420,6 +447,7 @@ Default: `true` - Ignored if no compression is supplied via `WithCompressionAlog
 
 Enables compression for key/value operations.
 
+[[CompressionMinSize]]
 Name: *Compression Minimum Size*::
 Cluster Option:`CompressionMinSize(int)`
 +
@@ -429,6 +457,7 @@ Default: 32
 If compression is enabled, the minimum document size considered for compression (in bytes).
 Documents smaller than this size are always sent to the server uncompressed.
 
+[[CompressionMinRatio]]
 Name: *Compression Minimum Ratio*::
 Cluster Option: `CompressionMinRatio(float)`
 +
@@ -448,6 +477,7 @@ The default is 0.83 (83%).
 Performance tuning options under the `ClusterOptions.Tuning` property. This section is volatile and may change in future releases.
 
 
+[[Tuning.MaximumOperationBuilderCapacity]]
 Name: *Maximum Operation Builder Capacity*::
 Cluster Option: `MaximumOperationBuilderCapacity(int)`
 +
@@ -458,6 +488,7 @@ Maximum size of a buffer used for building key/value operations to be sent to th
 Buffers larger than this value will be disposed.
 If your application is consistently sending mutation operations larger than this value, increasing the value may improve performance at the cost of RAM utilization.
 
+[[Tuning.MaximumRetainedOperationBuilders]]
 Name: *Maximum Retained Operation Builders*::
 Cluster Option: `MaximumRetainedOperationBuilders(int)`
 +
@@ -469,6 +500,7 @@ If your application has a very high degree of parallelism (for example, a very l
 increasing this number may improve performance at the cost of RAM utilization.
 Defaults to 4 times the number of logical CPUs.
 
+[[Tuning.MaximumInFlightOperationsPerConnection]]
 Name: *Maximum In Flight Operations Per Connection*::
 Cluster Option: `MaximumInFlightOperationsPerConnection(int)`
 +
@@ -484,6 +516,7 @@ each bucket and each node gets a dedicated pool of connections that scale based 
 This limit is per connection.
 
 
+[[Tuning.StreamHttpResponseBodies]]
 Name: *Stream HTTP Response Bodies*::
 Cluster Option: `StreamHttpResponseBodies(boolean)`
 +
@@ -545,6 +578,7 @@ If it succeeds, the circuit closes and the counts go back to zero.
 
 The properties of a circuit breaker are described below.
 
+[[CircuitBreakerConfiguration.Enabled]]
 Enabled::
 Default: `true`
 +
@@ -552,22 +586,26 @@ Enables or disables this circuit breaker.
 +
 If this property is set to false, then the circuit breaker is not used and all other properties are ignored.
 
+[[CircuitBreakerConfiguration.VolumeThreshold]]
 VolumeThreshold::
 Default: `20`
 +
 The volume threshold defines how many operations must be in the window before the threshold percentage can be meaningfully calculated.
 
+[[CircuitBreakerConfiguration.ErrorThresholdPercentage]]
 ErrorThresholdPercentage::
 Default: `50`
 +
 The percentage of operations in a window that may fail before the circuit is opened.
 The value is an integer in the range [0,100].
 
+[[CircuitBreakerConfiguration.SleepWindow]]
 SleepWindow::
 Default: `5s`
 +
 The delay between when the circuit opens and when the canary is tried.
 
+[[CircuitBreakerConfiguration.RollingWindow]]
 RollingWindow::
 Default: `1m`
 +
@@ -598,6 +636,7 @@ The values set here are used as the defaults when no per-operation timeout is sp
 
 === Timeout Options Reference
 
+[[KvTimeout]]
 Name: *Key-Value Timeout*::
 Cluster Option: `KvTimeout(TimeSpan)`
 +
@@ -609,6 +648,7 @@ This includes all commands like Get(), GetFromReplica() and all mutation command
 +
 TIP: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write operations] have their own timeout setting, `KvDurableTimeout`, see below.
 
+[[KvDurabilityTimeout]]
 Name: *Key-Value Durable Operation Timeout*::
 Cluster Option: `KvDurableTimeout(TimeSpan)`
 +
@@ -621,6 +661,7 @@ Key/Value operations with enhanced durability requirements may take longer to co
 WARNING: The `KvDurableTimeout` property is not part of the stable API and may change or be removed at any time.
 
 
+[[ViewTimeout]]
 Name: *View Timeout*::
 Cluster Option: `ViewTimeout(TimeSpan)`
 +
@@ -631,6 +672,7 @@ The View timeout is used on view operations if not overridden by a custom timeou
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 Also, if there is a node failure during the request the internal cluster timeout is set to 60 seconds.
 
+[[QueryTimeout]]
 Name: *Query Timeout*::
 Cluster Option: `QueryTimeout(TimeSpan)`
 +
@@ -640,6 +682,7 @@ Default: `75s`
 The Query timeout is used on all {sqlpp} query operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[SearchTimeout]]
 Name: *Search Timeout*::
 Cluster Option: `SearchTimeout(TimeSpan)`
 +
@@ -649,6 +692,7 @@ Default: `75s`
 The Search timeout is used on all FTS operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[AnalyticsTimeout]]
 Name: *Analytics Timeout*::
 Cluster Option: `AnalyticsTimeout(TimeSpan)`
 +
@@ -658,6 +702,7 @@ Default: `75s`
 The Analytics timeout is used on all Analytics query operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[ManagementTimeout]]
 Name: *Management Timeout*::
 Cluster Option: `ManagementTimeout(TimeSpan)`
 +
@@ -667,6 +712,7 @@ Default: `75s`
 The management timeout is used on all cluster management APIs (BucketManager, UserManager, CollectionManager, QueryIndexManager, etc.) if not overridden by a custom timeout.
 The default is quite high because some operations (such as flushing a bucket, for example) might take a long time.
 
+[[ConfigUpdatingTimeout]]
 Name: *Config Updating Timeout*::
 ClusterOption: `ConfigUpdatingTimeout(TimeSpan)`
 +
@@ -675,6 +721,7 @@ Default: `15s`
 
 The time to wait for a bucket re-configuration to take place after receiving a new cluster map config.
 
+[[KvConnectTimeout]]
 Name: *Key Value Connect Timeout*::
 ClusterOption: `KvConnectTimeout(TimeSpan)`
 +
@@ -685,6 +732,7 @@ description
 The time to wait while attempting to connect to a node’s KV service via a socket.
 Initial connection, reconnecting, node added, etc.
 
+[[KvScanTimeout]]
 Name: *Key Value Range Scan Timeout*::
 ClusterOption: `KvScanTimeout(TimeSpan)`
 +
@@ -697,6 +745,7 @@ The time to wait before timing out a KV Range Scan.
 
 == General Options
 
+[[UnorderedExecutionEnabled]]
 Name: *Unordered Execution*::
 Cluster Option: `UnorderedExecutionEnabled`
 +
@@ -707,6 +756,7 @@ This means that tuning the number of connections (KV endpoints) is no longer nec
 +
 This is set to true by default. Note, changing the setting will only affect Server versions 7.0 onwards.
 
+[[Transcoder]]
 Name: *Transcoder*::
 Cluster Option: `Transcoder(Transcoder)`
 +
@@ -720,6 +770,7 @@ When writing documents it sets the appropriate flags to indicate the document co
 +
 The transcoder configured here is just the default; it can be overridden on a per-operation basis.
 
+[[WithThresholdTracing]]
 Name: *Threshold Tracer*::
 Cluster Option: `WithThresholdTracing(ThresholdOptions)`
 +
@@ -741,8 +792,8 @@ var clusterOptions = new ClusterOptions();
       thresholdOptions.WithAnalyticsThreshold(TimeSpan.FromSeconds(1));
   });
 ----
-+
 
+[[WithOrphanTracing]]
 Name: *Orphaned Response Tracer*::
 Cluster Option: `WithOrphanTracing(OrphanOptions)`
 +
@@ -761,6 +812,7 @@ var clusterOptions = new ClusterOptions();
   });
 ----
 
+[[KvSendQueueCapacity]]
 Name: *Key Value Send Queue Capacity*::
 Cluster Option: `KvSendQueueCapacity(uint)`
 +
