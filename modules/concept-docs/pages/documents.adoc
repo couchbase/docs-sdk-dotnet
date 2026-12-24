@@ -67,7 +67,7 @@ You can also retrieve _parts_ of documents using xref:subdocument-operations.ado
 
 [source,C#,indent=0]
 ----
-var r = await collection.LookupInAsync("user:kingarthur", new List<LookupInSpec>
+using var r = await collection.LookupInAsync("user:kingarthur", new List<LookupInSpec>
 {
     LookupInSpec.Get("contact.name"),
     LookupInSpec.Get("contact.email")
@@ -99,7 +99,7 @@ include::{version-common}@sdk:shared:partial$documents.adoc[tag=counters2]
 
 [source,C#,indent=0]
 ----
-var rv = await collection.GetAsync("counter_id");
+using var rv = await collection.GetAsync("counter_id");
 var value = rv.ContentAs<int>();
 var cas = rv.Cas;
 if (ShouldIncrementValue(value))

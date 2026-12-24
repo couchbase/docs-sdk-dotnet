@@ -9,7 +9,7 @@ internal static class SubDocumentReplicaExamples
         // tag::lookup-in-any-replica[]
         try
         {
-            var result = await collection.LookupInAnyReplicaAsync(
+            using var result = await collection.LookupInAnyReplicaAsync(
                 "hotel_10138",
                 specs => specs.Get("geo.lat")
             );
@@ -40,16 +40,19 @@ internal static class SubDocumentReplicaExamples
 
         await foreach (var replicaResult in result)
         {
-            try
+            using (replicaResult)
             {
-                var geoLat = replicaResult.ContentAs<string>(0);
-                Console.Out.WriteLine($"getFunc: Latitude={geoLat}");
-            }
-            catch (PathNotFoundException)
-            {
-                Console.Error.WriteLine("The version of the document" +
-                                        " on the server node that responded quickest" +
-                                        " did not have the requested field.");
+                try
+                {
+                    var geoLat = replicaResult.ContentAs<string>(0);
+                    Console.Out.WriteLine($"getFunc: Latitude={geoLat}");
+                }
+                catch (PathNotFoundException)
+                {
+                    Console.Error.WriteLine("The version of the document" +
+                                            " on the server node that responded quickest" +
+                                            " did not have the requested field.");
+                }
             }
         }
         // end::lookup-in-all-replicas[]

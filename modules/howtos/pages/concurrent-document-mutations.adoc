@@ -17,7 +17,7 @@ var maxRetries = 10;
 for (var i = 0; i < maxRetries; i++)
 {
     // Get the current document contents
-    var getResult = await collection.GetAsync("user-id");
+    using var getResult = await collection.GetAsync("user-id");
 
     // Increment a count on the user
     var content = getResult.ContentAs<JObject>();
@@ -48,7 +48,7 @@ include::{version-common}@sdk:shared:partial$cas.adoc[tag=locking]
 
 [source,csharp]
 ----
-var getAndLockResult = await collection.GetAndLockAsync("key", TimeSpan.FromSeconds(2));
+using var getAndLockResult = await collection.GetAndLockAsync("key", TimeSpan.FromSeconds(2));
 
 var lockedCas = getAndLockResult.Cas;
 
