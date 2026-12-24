@@ -28,6 +28,9 @@ class CloudExample
         // end::connect[]
 
         // tag::bucket[]
+        // Wait until the cluster is ready for use.
+        await cluster.WaitUntilReadyAsync(TimeSpan.FromSeconds(10));
+
         // get a bucket reference
         var bucket = await cluster.BucketAsync("travel-sample");
         // end::bucket[]

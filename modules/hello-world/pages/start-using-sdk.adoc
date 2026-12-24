@@ -3,7 +3,6 @@
 :page-toclevels: 3
 :description: Install, connect, try. A quick start guide to get you up and running with Couchbase and the {name-sdk}.
 :forum-link: https://forums.couchbase.com/c/net-sdk/6
-:complete-code-include: include::devguide:example$dotnet/StartUsingCapella.cs[]
 :page-partial:
 :lang: csharp
 // :example-source-lang: C#
@@ -98,7 +97,20 @@ include::{version-common}@sdk:shared:partial$start-using-sdk.adoc[tag=ide]
 
 === Grab the Code
 
-include::{version-common}@sdk:shared:partial$start-using-sdk.adoc[tag=complete-code]
+If you're all set up and in a real hurry, just grab this code sample and add in your Capella details.
+
+.Complete Hello World code sample [*Click to open or collapse the listing*]
+[%collapsible]
+====
+[source,csharp]
+----
+include::devguide:example$dotnet/Cloud/Cloud.cs[tags=**]
+----
+====
+
+Otherwise, read on as we introduce the CRUD API and connection to Capella or self-managed Couchbase Server.
+
+TIP: There's a *View* link to the complete sample code on GitHub above each of the snippets on the page, and a *Copy* icon to grab just the snippet shown.
 
 
 == Connect to your Database
@@ -159,7 +171,7 @@ include::devguide:example$dotnet/StartUsing.cs[tag=bucket,indent=0]
 ////
 [source,csharp]
 ----
-include::devguide:example$dotnet/ClusterExample.cs[tag=waitUntilReady,indent=0]
+include::devguide:example$dotnet/Cloud/Cloud.cs[tag=bucket,indent=0]
 ----
 
 
@@ -168,13 +180,9 @@ client has not yet completed bootstrapping (connecting to the cluster, getting t
 ////
 
 
-`waitUntilReady` is an optional call,
-but it is good practice to use it.
-Opening resources such as buckets is asynchronous --
-that is, the `cluster.bucket` call returns immediately and proceeds in the background.
-`waitUntilReady` ensures that the bucket resource is fully loaded before proceeding.
-If not present, then the first key-value (KV) operation on the bucket will wait for it to be ready.
-// As with the earlier `Cluster.connect`, we use `.get` on the result here for simplicity.
+Call `WaitUntilReadyAsync` before you open a bucket.
+It waits for the SDK to connect to the cluster, and throws an `UnambiguousTimeoutException` if the cluster is not ready in time.
+`BucketAsync` throws an exception if the cluster is not ready.
 
 *Collections* allow documents to be grouped by purpose or theme, according to a specified *scope* -- see data modeling, <<data-modeling,below>>.
 Here we will use the `airport` collection within the `inventory` scope from `travel-sample` bucket as an example.

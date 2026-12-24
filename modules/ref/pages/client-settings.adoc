@@ -36,7 +36,7 @@ You can also build the `Cluster Options` in a fluent way, for example:
 ----
 var options = new ClusterOptions()
   .WithConnectionString("couchbase://locahost")
-  .WithCredentials(username: "user", password: "password")
+  .WithPasswordAuthentication(username: "user", password: "password")
   .WithBuckets("travel-sample")
   .WithLogging(LoggerFactory.Create(builder =>
   {
@@ -80,9 +80,11 @@ Note, the key `ClusterOptions` is simply a name of an object and can be anything
   "AllowedHosts": "*",
   "ClusterOptions": {
     "ConnectionString": "couchbase://localhost",
-    "UserName": "user",
-    "Password": "password",
     "BucketName" : "travel-sample"
+  },
+  "ClusterCredentials": {
+    "UserName": "user",
+    "Password": "password"
   }
 }
 ----
@@ -93,7 +95,13 @@ Here is an example of building the `options` from the JSON configuration above:
 ----
 var settings = Configuration.GetSection("ClusterOptions");
 services.Configure<ClusterOptions>(settings);
+
+var credentials = Configuration.GetSection("ClusterCredentials");
+services.Configure<ClusterOptions>(options =>
+    options.WithPasswordAuthentication(credentials["UserName"]!, credentials["Password"]!));
 ----
+
+The credentials have their own section, and are passed to `WithPasswordAuthentication` after the other options are set.
 
 The options can now be made accessible through any services as below:
 
@@ -129,6 +137,20 @@ var options = new ClusterOptions()
 
 NOTE: Unless you set `EnableTls` to `true`, none of the other security settings in this section have any effect.
 
+Set the options that start with `TlsSettings` through `WithTlsSettings()`.
+Set them all in a single call, because each call replaces the TLS settings made before it.
+If you use `EnableCertificateRevocation`, set it in the same call.
+
+.Template for configuring `TlsSettings`
+[source,csharp]
+----
+var options = new ClusterOptions { EnableTls = true }
+    .WithTlsSettings(tls =>
+    {
+        tls.EnabledSslProtocols = SslProtocols.Tls13;
+    });
+----
+
 Name: *Enabling Secure Connections*::
 Cluster Option: `EnableTls(boolean)`
 +
@@ -140,20 +162,13 @@ This feature requires the Enterprise Edition of Couchbase Server 3.0 or later.
 If TLS is enabled you must also specify the trusted certificates by calling exactly one of `trustCertificate`, `trustCertificates`, or `trustManagerFactory`.
 Please see the xref:howtos:managing-connections.adoc[Managing Connections] section for more details on how to set it up properly.
 
-Name: *Enable Certificate Based Authentication*::
-Cluster Option: `EnableCertificateAuthentication(boolean)`
+Name: *With Certificate Authentication*::
+Cluster Option: `WithCertificateAuthentication(ICertificateFactory)`
 +
-
-EnableCertificateAuthentication is required to be set to `true` to use Certificate Authentication
-
-Name: *Ignore Remote Certificate Name Mismatch*::
-Cluster Option: `IgnoreRemoteCertificateNameMismatch(boolean)`
+Default: none
 +
-Default: `false`
-+
-If TLS is enabled via `EnableTls`, setting this to true will disable hostname validation when authenticating connections to Couchbase Server.
-This is typically done in test or development environments where a domain name (FQDN) has not been specified for the bootstrap server's URI,
-and the IP address is use to validate the certificate, which will fail with a `RemoteCertificateNameMismatch` error.
+Authenticates with the client certificates that the `ICertificateFactory` provides.
+Calling this method also sets `EnableTls` to `true`.
 
 Name: *Enable Certificate Revocation*::
 Cluster Option: `EnableCertificateRevocation(boolean)`
@@ -162,16 +177,16 @@ Default:  `false`
 +
 A Boolean value that specifies whether the certificate revocation list is checked during authentication.
 
-Name: *With Credentials*::
-Cluster Option: `WithCredentials(string, string)`
+Name: *With Password Authentication*::
+Cluster Option: `WithPasswordAuthentication(string, string)`
 +
 Default: none
 +
-Applies the credentials for authentication.
-Note that this is the same as setting the `UserName` and `Password` properties.
+Applies the username and password for authentication.
+Call this method after you set the connection string and `EnableTls`.
 
 Name: *Enabled SSL Protocols*::
-ClusterOption: `EnabledSslProtocols(SslProtocols)`
+ClusterOption: `TlsSettings.EnabledSslProtocols(SslProtocols)`
 +
 Default: `TLS1.2` and `TLS1.3` for .NET6 and greater; `TLS1.2` for earlier .NET version.
 +
@@ -196,40 +211,25 @@ If `ForceIpAsTargetHost` is false, then mimic the default SDK2 behavior;
 the hostname or IP as defined by the server will be sent as the target host during TLS authentication.
 
 Name: *Key Value Remote Certificate Validation*::
-ClusterOption: `KvCertificateCallbackValidation(RemoteCertificateValidationCallback)`
-+
-Default: `null` - if `null` and certificate authentication is enabled this value will be populated internally by the default callback validation.
-+
-The default `RemoteCertificateValidationCallback` called by .NET to validate the TLS/SSL certificates being used for HTTP services (Query, FTS, Analytics, etc).
-If this method returns `true`, then the certificate will be accepted.
-While it can be handy to simply return `true` for development against self-signed certificates,
-such a shortcut should never be used against a public-facing or production system.
-
-Name: *HTTP Remote Certificate Validation*::
-ClusterOption: `KvCertificateCallbackValidation(RemoteCertificateValidationCallback)`
+ClusterOption: `TlsSettings.KvCertificateValidationCallback(RemoteCertificateValidationCallback)`
 +
 Default: `null` - if `null` and certificate authentication is enabled this value will be populated internally by the default callback validation.
 +
 The default `RemoteCertificateValidationCallback` called by .NET to validate the TLS/SSL certificates being used for Key/Value operations.
 If this method returns `true`, then the certificate will be accepted.
+While it can be handy to simply return `true` for development against self-signed certificates,
+such a shortcut should never be used against a public-facing or production system.
 
-Name: *With X509 Certificate Factory::
-ClusterOption: `WithX509CertificateFactory(ICertificateFactory)`
+Name: *HTTP Remote Certificate Validation*::
+ClusterOption: `TlsSettings.HttpCertificateValidationCallback(RemoteCertificateValidationCallback)`
 +
-Default: `null` - if `null` it will be set internally by the default `CertificateFactory`.
+Default: `null` - if `null` and certificate authentication is enabled this value will be populated internally by the default callback validation.
 +
-Gets or sets the `ICertificateFactory` to provide client certificates during TLS authentication.
-Will set the `TlsEnabled` flag to true if called.
-
-Name: *X509 Certificate Factory::
-ClusterOption: `X509CertificateFactory(ICertificateFactory)`
-+
-Default: `null` - if `null` it will be set internally by the default `CertificateFactory`.
-+
-Gets or sets the `ICertificateFactory` to provide client certificates during TLS authentication. 
+The default `RemoteCertificateValidationCallback` called by .NET to validate the TLS/SSL certificates being used for HTTP services (Query, FTS, Analytics, etc).
+If this method returns `true`, then the certificate will be accepted.
 
 Name: *Key Value Ignore Remote Certificate Name Mismatch*::
-ClusterOption: `KvIgnoreRemoteCertificateNameMismatch(boolean)`
+ClusterOption: `TlsSettings.KvIgnoreRemoteCertificateNameMismatch(boolean)`
 +
 Default: `false`
 +
@@ -238,7 +238,7 @@ Intended for development purposes only.
 Does *NOT* affect anything other than the name mismatch, such as an untrusted root or an expired certificate.
 
 Name: *HTTP Ignore Remote Certificate Name Mismatch*::
-ClusterOption: `HttpIgnoreRemoteCertificateNameMismatch(boolean)`
+ClusterOption: `TlsSettings.HttpIgnoreRemoteCertificateNameMismatch(boolean)`
 +
 Default: `false`
 +
@@ -312,11 +312,13 @@ Cluster Option: https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couc
 Default:  `2`
 +
 
-The number of actual endpoints (sockets) to open per node in the cluster against the Key/Value service.
-By default, for every node in the cluster one socket is opened where all traffic is pushed through.
+The minimum number of connections (sockets) to open per node in the cluster against the Key/Value service.
+By default, the SDK opens two sockets for every node and shares traffic between them.
+When operations queue up, it opens more, up to `MaxKvConnections`.
 That way the SDK implicitly benefits from network batching characteristics when the workload increases.
 If you suspect based on profiling and benchmarking that the socket is saturated you can think about slightly increasing it to have more "parallel pipelines".
 This might be especially helpful if you need to push large documents through it.
+`NumKvConnections` and `MaxKvConnections` apply to each open bucket separately: every bucket has its own pool of connections to each node.
 // The recommendation is keeping it at 1 unless there is other evidence.
 +
 NOTE: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write] operations with Couchbase Server 6.5 and above require up to 16 kvEndpoints per node, for most efficient operation, unless the environment dictates something a little lower.
@@ -327,7 +329,7 @@ Cluster Option: https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couc
 Default: `5`
 +
 
-The maximum number of KV connections per Node. It is recommended to keep it relatively low and only increase it if profiling clearly shows a bottleneck, as a higher maxmimum may put more strain on the server and harm performance.
+The maximum number of KV connections per Node. It is recommended to keep it relatively low and only increase it if profiling clearly shows a bottleneck, as a higher maximum may put more strain on the server and harm performance.
 
 Name: *Max HTTP Endpoints per Service per Node*::
 Cluster Option: `MaxHttpConnections(int)`
@@ -502,12 +504,13 @@ Circuit breakers are a tool for preventing cascading failures.
 When a circuit is closed, requests are sent to the server as normal.
 If too many requests fail within a certain time window, the breaker opens the circuit, preventing requests from going through.
 
-When a circuit is open, any requests to the service immediately fail without the client even talking to the server.
+When a circuit is open, the client does not send requests to the server.
+It retries them until the circuit closes or they time out.
 After a "sleep delay" elapses, the next request is allowed to go through the to the server.
 This trial request is called a "canary."
 
-Each service has an associated circuit breaker which may be configured independently of the others.
-The `IoConfig` builder has methods for configuring the circuit breakers of each service.
+Circuit breakers apply to the Key/Value service.
+For each open bucket, every node has its own circuit breaker, and they all use the values in `CircuitBreakerConfiguration`.
 
 .Template for configuring circuit breaker settings
 [source,csharp]
@@ -526,6 +529,19 @@ var options = new ClusterOptions()
     }
 }
 ----
+
+With these settings, the circuit breakers work as follows:
+
+* The SDK counts the Key/Value operations that complete on each node in a 2-minute window (`RollingWindow`).
+The first operation to complete after a window ends starts a new window, with the counts back at zero.
+* Each time an operation times out, the SDK checks the counts.
+If at least 45 operations (`VolumeThreshold`) have completed in the window, and at least 25% of them (`ErrorThresholdPercentage`) timed out, the circuit opens.
+Errors that the server returns, such as a missing document, do not count as failures.
+* While the circuit is open, the SDK sends no Key/Value operations to that node.
+Other nodes are not affected.
+* After 1 second (`SleepWindow`), the SDK sends the next operation as the canary.
+If the canary times out, the circuit stays open for another second.
+If it succeeds, the circuit closes and the counts go back to zero.
 
 The properties of a circuit breaker are described below.
 

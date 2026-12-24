@@ -121,6 +121,20 @@ public class KvOperations
         }
 
         {
+            // tag::tryget[]
+            using var result = await collection.TryGetAsync("document-key");
+            if (result.DocumentExists)
+            {
+                var content = result.ContentAs<dynamic>();
+            }
+            else
+            {
+                Console.WriteLine("Document not found");
+            }
+            // end::tryget[]
+        }
+
+        {
             // tag::touch[]
             await collection.TouchAsync("document-key", TimeSpan.FromSeconds(10));
             // end::touch[]
@@ -138,14 +152,18 @@ public class KvOperations
         }
 
         {
+            // create the counter used by the samples below, if it doesn't exist
+            await collection.Binary.IncrementAsync("binary-key", options => options.Initial(1));
+
             // tag::binaryincrement[]
-            // increment binary value by 1, if document doesn’t exist, seed it at 1
+            // increment binary value by 1; throws DocumentNotFoundException if the document doesn't exist
             await collection.Binary.IncrementAsync("binary-key");
             // end::binaryincrement[]
         }
 
         {
             // tag::binaryincrementwithoptions[]
+            // increment binary value by 1; if the document doesn't exist, create it with the value 1000
             await collection.Binary.IncrementAsync("binary-key",
             options =>
                 {
@@ -159,13 +177,14 @@ public class KvOperations
 
         {
             // tag::binarydecrement[]
-            // decrement binary value by 1, if document doesn’t exist, seed it at 1
+            // decrement binary value by 1; throws DocumentNotFoundException if the document doesn't exist
             await collection.Binary.DecrementAsync("binary-key");
             // end::binarydecrement[]
         }
 
         {
             // tag::binarydecrementwithoptions[]
+            // decrement binary value by 1; if the document doesn't exist, create it with the value 1000
             await collection.Binary.DecrementAsync("binary-key",
                 options =>
                 {

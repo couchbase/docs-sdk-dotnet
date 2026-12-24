@@ -12,7 +12,7 @@ include::partial$acid-transactions-attributes.adoc[]
 [abstract]
 {description}
 
-This guide will show you examples of how to perform multi-document ACID (atomic, consistent, isolated, and durable) database transactions within your application, using the Couchbase .NET SDK and transactions library.
+This guide will show you examples of how to perform multi-document ACID (atomic, consistent, isolated, and durable) database transactions within your application, using the Couchbase .NET SDK.
 
 Refer to the xref:concept-docs:transactions.adoc[] page for a high-level overview.
 
@@ -48,8 +48,9 @@ include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=requirem
 == Creating a Transaction
 
 The starting point is the `Transactions` object, which is a property of the `Cluster`.
-It is very important that an application ensures that only one of these is created per cluster, as it performs automated background clean-up processes that should not be duplicated.
-In a dependency injection context, this instance should be injected as a singleton.
+Each `Cluster` instance has one `Transactions` object, which runs a background xref:concept-docs:transactions-cleanup.adoc[cleanup] process.
+To avoid duplicating this process, create a single `Cluster` instance and xref:howtos:managing-connections.adoc#connection-lifecycle[share it throughout your application].
+Multiple applications, and multiple instances of an application, can run transactions on the same cluster, and they share the cleanup work.
 
 [source,csharp]
 ----
@@ -68,7 +69,7 @@ include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=lambda-c
 
 [IMPORTANT]
 ====
-As with the Couchbase .NET Client, you should use the transactions library asynchronously using the async/await keywords.
+As with other .NET SDK operations, you should run transactions asynchronously using the async/await keywords.
 The asynchronous API allows you to use the thread pool, which can help you scale with excellent efficiency.
 However, operations inside an individual transaction should be kept in-order and executed using `await` immediately.
 Do not use fire-and-forget tasks under any circumstances.
@@ -266,12 +267,23 @@ include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=rbac]
 == Configuration
 
 The default configuration should be appropriate for most use-cases.
-If needed, transactions can optionally be configured at the point of creating the `Transactions` object:
+If needed, transactions can be globally configured at the point of creating the `Cluster`:
 
 [source,csharp]
 ----
 include::devguide:example$dotnet/TransactionsExample.cs[tag=config,indent=0]
 ----
+
+You can also configure a single transaction, by passing a `PerTransactionConfig` to `RunAsync`.
+Build it with `PerTransactionConfigBuilder`.
+Its settings override the global configuration for that transaction:
+
+[source,csharp]
+----
+include::devguide:example$dotnet/TransactionsExample.cs[tag=config-per-transaction,indent=0]
+----
+
+You can also set the timeout, metadata collection, and scan consistency for a single transaction.
 
 include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=config]
 
@@ -279,4 +291,4 @@ include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=config]
 
 * Learn more about xref:concept-docs:transactions.adoc[Distributed ACID Transactions].
 
-* Check out the Couchbase Transactions library https://docs.couchbase.com/sdk-api/couchbase-transactions-dotnet/[API Reference].
+* Check out the SDK https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.Client.Transactions.html[API Reference].

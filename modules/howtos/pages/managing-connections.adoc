@@ -78,14 +78,21 @@ A connection string may optionally be prefixed by either `"couchbase://"` or `"c
 == Connection Lifecycle
 
 Most of the high-level classes in the .NET SDK are designed to be safe for concurrent use by multiple threads.
-You will get the best performance if you share and reuse instances of `Cluster`, `Bucket`, `Scope`, and `Collection`, all of which are thread-safe.
 
-We recommend creating a single `Cluster` instance when your application starts up, and sharing this instance throughout your application.
-If you know at startup time which buckets, scopes, and collections your application will use, we recommend obtaining them from the `Cluster` at startup time and sharing those instances throughout your application as well.
+Create a single `Cluster` instance when your application starts up, and share it throughout your application.
+If you use <<connection-di,dependency injection>>, the library creates and shares the `Cluster` for you.
 
-Before your application stops, gracefully shut down the client by calling the `Dispose` method of each `Cluster` you created.
-In older applications this can be done in Application_Start and Application_End in your Global.asax file.
-For newer applictions we suggest using Dependency Injection and Startup.cs file.
+You do not need to cache `Bucket`, `Scope`, or `Collection` objects, because the SDK caches them.
+These objects are also thread-safe.
+When you call `BucketAsync()`, `Scope()`, or `Collection()` again with the same name, you get the same object.
+
+The first call to `BucketAsync()` for a bucket opens connections to it.
+If you know which buckets your application uses, call `BucketAsync()` for each one at startup, so that the first request does not wait for the connections.
+
+Every part of your application that uses a bucket shares the same `Bucket` object, so do not dispose it while the application is running.
+Before your application stops, call the `DisposeAsync` method of each `Cluster` you created.
+This also closes its buckets.
+In older applications, you can call `Dispose` in `Application_End` in your `Global.asax` file.
 
 
 [#connection-di]
@@ -109,8 +116,10 @@ include::devguide:example$dotnet/WebStartupDI.cs[tag=configureservices,indent=0]
 
 === Injecting Couchbase Buckets
 
-To get a couchbase bucket, simply inject `IBucketNamedProvider` and call `GetBucketAsync`.
-Be sure that you don't dispose the IBucket, it's a singleton that will be reused through the application.
+To get a bucket, inject `INamedBucketProvider` and call `GetBucketAsync` each time you need it.
+The library shares one `Cluster` and one `Bucket` for each bucket name, so you do not need to cache them.
+Do not dispose the `Cluster` or `Bucket` that a provider returns.
+To close them when your application stops, see <<shutdown,Shutdown>>.
 
 [source,csharp]
 ----
@@ -155,6 +164,7 @@ include::devguide:example$dotnet/HomeControllerDI2.cs[tag=IClusterProvider,inden
 
 Once you have done this you can use Cluster level services like Query and Analytics in your code.
 
+[#shutdown]
 === Shutdown
 
 During application shutdown it's best to close the Couchbase connections gracefully.
@@ -252,7 +262,9 @@ It is important to make sure you are transferring the certificate in an encrypte
 If you are running on `localhost` and just want to enable TLS for a development machine, just copying and pasting it suffices
 -- _so long as you use `127.0.0.1` rather than `localhost` in the connection string_.
 This is because the certificate will not match the name _localhost_.
-Setting `TLSSkipVerify` is a workaround if you need to use `couchbases://localhost`.
+If you need to use `couchbases://localhost` in development, set `KvIgnoreRemoteCertificateNameMismatch` and `HttpIgnoreRemoteCertificateNameMismatch` to `true` with `WithTlsSettings()`.
+Do not use these settings in production.
+See xref:howtos:sdk-authentication.adoc#tls-settings[TLS Settings].
 
 Navigate in the admin UI to menu:Settings[Cluster] and copy the input box of the TLS certificate into a file on your machine (which we will refer to as cluster.cert).
 It looks similar to this:
@@ -277,6 +289,8 @@ The next step is to enable encryption and import the certificate.
 ----
 include::devguide:example$dotnet/ManagingConnections.cs[tag=enableTls,indent=0]
 ----
+
+To trust a CA certificate that your code loads from a file or a string, see xref:howtos:sdk-authentication.adoc#trusting-custom-server-ca-certificates[Trusting Custom Server CA Certificates].
 
 ==== Importing the Certificate into Windows
 
@@ -421,6 +435,13 @@ If the DNS SRV records could not be loaded properly you’ll get the exception l
 
 Also, if you pass in more than one node, DNS SRV bootstrap will not be initiated and regular bootstrapping will occur.
 
+If you do not use DNS SRV records, you can turn off the lookup:
+
+[source,csharp]
+----
+include::devguide:example$dotnet/ManagingConnections.cs[tag=dnssrv-off,indent=0]
+----
+
 // Connecting to Couchbase Capella requires that `ClusterOptions.EnableTls` be set to true along with the `"couchbases://"` connection string pre-fix. Additionally, in certain situations `ClusterOptions.IgnoreRemoteCertificateNameMismatch` may also need to be true. Additionally, in certain situations `ClusterOptions.IgnoreRemoteCertificateNameMismatch` may also need to be true.
 
 
@@ -451,6 +472,9 @@ _plus_ it waits for the K-V (data) sockets to be ready.
 include::devguide:example$dotnet/ClusterExample.cs[tag=waitUntilReadyBucket,indent=0]
 ----
 
+By default, `WaitUntilReadyAsync` waits for all available services.
+To wait for the services your application uses, pass them in https://docs.couchbase.com/sdk-api/couchbase-net-client/api/Couchbase.Diagnostics.WaitUntilReadyOptions.html[`WaitUntilReadyOptions`], for example `new WaitUntilReadyOptions().ServiceTypes(ServiceType.KeyValue, ServiceType.Query)`.
+
 Other timeout issues may occur when using the SDK located geographically separately from the Couchbase Server cluster -- this is xref:project-docs:compatibility#network-requirements[not recommended].
 See the xref:#working-in-the-cloud[Cloud section] below for some suggestions of settings adjustments.
 
@@ -462,4 +486,4 @@ include::{version-common}@sdk:shared:partial$managing-connections.adoc[tag=cloud
 
 * Our xref:howtos:sdk-authentication.adoc[Authentication] page covers connecting with LDAP and Certificate Authentication.
 * Connecting from SDK to Couchbase Server is best done wih both being in the same LAN-like environment or Cloud _Availability Zone_.
-This is not always possible at the development stage, where you may be using a local laptop for SDK development against a https://docs.couchbase.com/cloud/index.html[Couchbase Capella] instance, so help is available for timeout issues in such unsupported configurations in our xref:howtos:troubleshooting-cloud-connections.adoc[Troubleshooting Cloud Connections] page.
+This is not always possible at the development stage, where you may be using a local laptop for SDK development against a https://docs.couchbase.com/cloud/index.html[Couchbase Capella] instance, so help is available for timeout issues in such unsupported configurations in our xref:howtos:troubleshooting-cloud-connections.adoc[Troubleshooting Connections] page.

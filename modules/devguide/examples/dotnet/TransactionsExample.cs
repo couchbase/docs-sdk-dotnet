@@ -23,7 +23,7 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
         {
             // tag::init[]
             var cluster = await Cluster.ConnectAsync("couchbase://your-ip", "Administrator", "password").ConfigureAwait(false);
-            var bucket = await cluster.BucketAsync("default").ConfigureAwait(false);
+            var bucket = await cluster.BucketAsync("travel-sample").ConfigureAwait(false);
             var scope = await bucket.ScopeAsync("inventory").ConfigureAwait(false);
             var collection = await scope.CollectionAsync("airport").ConfigureAwait(false);
 
@@ -47,6 +47,21 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
             var cluster = await Cluster.ConnectAsync("couchbase://your-ip", options).ConfigureAwait(false);
             // end::config[]
         }
+
+        static async Task ConfigPerTransaction(ICluster cluster)
+        {
+            // tag::config-per-transaction[]
+            var perTransactionConfig = PerTransactionConfigBuilder.Create()
+                .DurabilityLevel(DurabilityLevel.PersistToMajority)
+                .Build();
+
+            await cluster.Transactions.RunAsync(async (ctx) =>
+            {
+                // Your transaction logic
+            }, perTransactionConfig).ConfigureAwait(false);
+            // end::config-per-transaction[]
+        }
+
         static async void ConfigExpired()
         {
             // tag::config-expiration[]
@@ -143,9 +158,9 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
 
                     // Replacing a doc:
                     var docB = await ctx.GetAsync(_collection, "doc-b").ConfigureAwait(false);
-                    var content = docB.ContentAs<dynamic>();
-                    content.put("transactions", "are awesome");
-                    var replacedDoc = await ctx.ReplaceAsync(docB, content);
+                    var content = docB.ContentAs<JObject>();
+                    content["transactions"] = "are awesome";
+                    var replacedDoc = await ctx.ReplaceAsync(docB, content).ConfigureAwait(false);
 
                     // Removing a doc:
                     var docC = await ctx.GetAsync(_collection, "doc-c").ConfigureAwait(false);
@@ -207,9 +222,9 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
             await _transactions.RunAsync(async ctx =>
             {
                 var anotherDoc = await ctx.GetAsync(_collection, "anotherDoc").ConfigureAwait(false);
-                var content = anotherDoc.ContentAs<dynamic>();
-                content.put("transactions", "are awesome");
-                _ = await ctx.ReplaceAsync(anotherDoc, content);
+                var content = anotherDoc.ContentAs<JObject>();
+                content["transactions"] = "are awesome";
+                _ = await ctx.ReplaceAsync(anotherDoc, content).ConfigureAwait(false);
             }).ConfigureAwait(false);
             // end::replace[]
         }
@@ -469,6 +484,7 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
             {
                 TransactionsConfig = transactionsConfig,
             };
+            options.WithPasswordAuthentication("Administrator", "password");
             var cluster = await Cluster.ConnectAsync("couchbase://your-ip", options).ConfigureAwait(false);
             var transactions = cluster.Transactions;
             try
@@ -490,8 +506,8 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
                 logger.LogInformation("Transaction failed with TransactionFailed, logs:");
                 Console.Error.WriteLine(err);
             }
+            // end::full-logging[]
         }
-        // end::full-logging[]
 
         async Task QueryExamples()
         {
@@ -569,7 +585,7 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
                     // Set the price of all hotels in the chain
                     await ctx.QueryAsync<object>(
                         statement: "UPDATE hotel SET price = $1 WHERE url LIKE $2 AND country = $3",
-                            configure: options => options.Parameter(hotelChain, country, updatedPrice),
+                            configure: options => options.Parameter(updatedPrice, hotelChain, country),
                             scope: inventory);
                 });
                 // end::queryExamplesComplex[]
@@ -579,12 +595,12 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
                 // tag::queryInsert[]
                 await transactions.RunAsync(async ctx => {
                     await ctx.QueryAsync<object>(
-                        "INSERT INTO `default` VALUES ('doc', {'hello':'world'})",
+                        "INSERT INTO `travel-sample`.inventory.airport VALUES ('doc', {'hello':'world'})",
                         TransactionQueryConfigBuilder.Create()
                     );  // <1>
 
                     // Performing a 'Read Your Own Write'
-                    var st = "SELECT `default`.* FROM `default` WHERE META().id = 'doc'"; // <2>
+                    var st = "SELECT airport.* FROM `travel-sample`.inventory.airport WHERE META().id = 'doc'"; // <2>
                     IQueryResult<object> qr = await ctx.QueryAsync<object>(st, TransactionQueryConfigBuilder.Create());
                     Console.Out.WriteLine($"ResultCount = {qr?.MetaData.Metrics.ResultCount}");
                 });
@@ -650,10 +666,10 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
                 ICouchbaseCollection collection = null;
                 // tag::queryRyow[]
                 await transactions.RunAsync(async ctx => {
-                    _ = await ctx.InsertAsync(collection, "doc", new { Hello = "world" }); // <1>
+                    _ = await ctx.InsertAsync(collection, "doc-greeting", new { Hello = "world" }); // <1>
 
                     // Performing a 'Read Your Own Write'
-                    var st = "SELECT `default`.* FROM `default` WHERE META().id = 'doc'"; // <2>
+                    var st = "SELECT airport.* FROM `travel-sample`.inventory.airport WHERE META().id = 'doc-greeting'"; // <2>
                     var qr = await ctx.QueryAsync<object>(st);
                     Console.Out.WriteLine($"ResultCount = {qr?.MetaData.Metrics.ResultCount}");
                 });
@@ -663,7 +679,7 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
             {
                 // tag::queryOptions[]
                 await transactions.RunAsync(async ctx => {
-                    await ctx.QueryAsync<object>("INSERT INTO `default` VALUES ('doc', {'hello':'world'})",
+                    await ctx.QueryAsync<object>("INSERT INTO `travel-sample`.inventory.airport VALUES ('doc', {'hello':'world'})",
                             new TransactionQueryOptions().FlexIndex(true));
                 });
                 // end::queryOptions[]

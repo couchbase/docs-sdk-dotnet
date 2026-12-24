@@ -179,12 +179,14 @@ foreach (var key in keys)
 In all cases this anti-pattern should be not be used and instead all Tasks should be awaited asynchronously. 
 Note that this applies to `Task.WaitAll` as well -- avoid doing this in your Couchbase application!
 
-=== Not Caching the Bucket and/or Cluster Objects
+=== Not Caching the Cluster Object
 
-This is possibly the worst performance killer of all: failing to properly cache and reuse the `Bucket` or `Cluster` objects. 
-When we open the Cluster and Bucket objects, we create long-lived socket connections between the client and the server. 
-There is cost associated with creating these connections, so we want them to be reused over and over. 
-If we're opening and closing these objects, we're creating and the tearing down these connections -- which causes latency, and may cause memory pressure.
+Create one `Cluster` object, and reuse it throughout your application.
+Each `Cluster` creates its own long-lived socket connections to the server, and there is a cost to creating them.
+Opening and closing `Cluster` objects repeatedly adds latency, and may cause memory pressure.
+The `Cluster` caches each `Bucket` that you open, so you do not need to cache it yourself.
+Disposing a `Bucket` closes its connections, so keep it open while your application is running.
+For more information, see xref:howtos:managing-connections.adoc#connection-lifecycle[Connection Lifecycle].
 
 The Couchbase SDK has a complementary 
 https://docs.couchbase.com/dotnet-sdk/current/howtos/managing-connections.html#connection-di[Dependency Injection (DI)]

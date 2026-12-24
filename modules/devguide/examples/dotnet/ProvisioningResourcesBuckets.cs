@@ -31,6 +31,24 @@ public class ProvisioningResourcesBuckets
             // end::createBucket[]
         }
         {
+            Console.WriteLine("[waitForBucket]");
+            // tag::waitForBucket[]
+            IBucket bucket = null;
+            for (var attempt = 1; bucket == null; attempt++)
+            {
+                try
+                {
+                    bucket = await cluster.BucketAsync("hello");
+                }
+                catch (CouchbaseException) when (attempt < 10)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(200 * attempt));
+                }
+            }
+            await bucket.WaitUntilReadyAsync(TimeSpan.FromSeconds(10));
+            // end::waitForBucket[]
+        }
+        {
             Console.WriteLine("[updateBucket]");
             // tag::updateBucket[]
             var settings = await bucketMgr.GetBucketAsync("hello");

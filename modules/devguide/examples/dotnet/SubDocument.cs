@@ -17,32 +17,55 @@ var bucket =  await cluster.BucketAsync("travel-sample");
 var _collection = bucket.DefaultCollection();
 
 var document = new {
-    name = "Douglas Reynholm",
-    // email = "douglas@reynholmindustries.com",
-    addresses = new {
-        billing = new {
-            line1 = "123 Any Street",
-            line2 = "Anytown",
-            country = "United Kingdom"
-        },
-        delivery = new {
-            line1 = "123 Any Street",
-            line2 = "Anytown",
-            country = "United Kingdom"
-        },
+    title = "Ayr (Scotland)",
+    name = "Enterkine House Hotel",
+    address = "by Annbank. Ayrshire",
+    directions = "5 miles off A77, follow B742 to Mossblown then Annbank",
+    phone = "+44 1292 520580",
+    tollfree = (string)null,
+    email = (string)null,
+    fax = (string)null,
+    url = "http://www.enterkine.com",
+    checkin = "2.00pm",
+    checkout = "11am",
+    price = "from £100",
+    geo = new {
+        lat = 55.48034590743372,
+        lon = -4.51612114906311,
+        accuracy = "ROOFTOP",
     },
-    purchases = new {
-        complete = new[] { 339, 976, 442, 666 },
-        abandoned = new[] { 157, 42, 999 },
-    }
+    type = "hotel",
+    id = 1368,
+    country = "United Kingdom",
+    city = "South Ayrshire",
+    state = (string)null,
+    reviews = new object[] {},
+    public_likes = new[] {
+        "Georgette Rutherford V",
+        "Ms. Devante Bruen",
+        "Anderson Schmidt",
+        "Mr. Kareem Harvey",
+        "Tessie Shields",
+        "Floyd Bradtke III",
+        "Maurice McDermott",
+        "Michel Franecki",
+        "Laila Ernser",
+    },
+    vacancy = true,
+    description = "four star country house hotel situated in 350 acres of woodland estate yet only 10 mins from Prestwick ,Ayr and Troon. Award winning food by Paul Moffat and team",
+    alias = (string)null,
+    pets_ok = false,
+    free_breakfast = true,
+    free_internet = false,
+    free_parking = false,
 };
-await _collection.UpsertAsync("customer123", document);
+await _collection.UpsertAsync("hotel_1368", document);
 
 {
     Console.WriteLine("get:");
     // tag::get[]
-    using var result = await _collection.LookupInAsync("customer123", specs =>
-        specs.Get("addresses.delivery.country")
+    using var result = await _collection.LookupInAsync("hotel_1368", specs =>
+        specs.Get("country")
     );
 
     string country = result.ContentAs<string>(0);
@@ -53,8 +76,8 @@ await _collection.UpsertAsync("customer123", document);
 {
     Console.WriteLine("insert:");
     // tag::insert[]
-    await _collection.MutateInAsync("customer123", specs =>
-        specs.Insert("email", "dougr96@hotmail.com")
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.Insert("alt_email", "hotel1368-alt@example.com")
     );
     // end::insert[]
 }
@@ -62,8 +85,8 @@ await _collection.UpsertAsync("customer123", document);
 {
     Console.WriteLine("exists:");
     // tag::exists[]
-    var result = await _collection.LookupInAsync("customer123", specs =>
-        specs.Exists("addresses.delivery.does_not_exist")
+    var result = await _collection.LookupInAsync("hotel_1368", specs =>
+        specs.Exists("geo.does_not_exist")
     );
 
     bool exists = result.ContentAs<bool>(0);
@@ -73,9 +96,9 @@ await _collection.UpsertAsync("customer123", document);
 {
     Console.WriteLine("combine:");
     // tag::combine[]
-    var result = await _collection.LookupInAsync("customer123", specs => {
-        specs.Get("addresses.delivery.country");
-        specs.Exists("addresses.delivery.does_not_exist");
+    var result = await _collection.LookupInAsync("hotel_1368", specs => {
+        specs.Get("country");
+        specs.Exists("geo.does_not_exist");
     });
 
     string country = result.ContentAs<string>(0);
@@ -86,8 +109,8 @@ await _collection.UpsertAsync("customer123", document);
 {
     Console.WriteLine("upsert:");
     // tag::upsert[]
-    await _collection.MutateInAsync("customer123", specs =>
-        specs.Upsert("email", "dougr96@hotmail.com")
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.Upsert("email", "hotel1368@example.com")
     );
     // end::upsert[]
 }
@@ -95,9 +118,9 @@ await _collection.UpsertAsync("customer123", document);
 {
     Console.WriteLine("multi:");
     // tag::multi[]
-    await _collection.MutateInAsync("customer123", specs => {
-        specs.Remove("addresses.billing");
-        specs.Replace("email", "dougr96@hotmail.com");
+    await _collection.MutateInAsync("hotel_1368", specs => {
+        specs.Remove("fax");
+        specs.Replace("email", "hotel1368@example.com");
     });
     // end::multi[]
 }
@@ -105,20 +128,20 @@ await _collection.UpsertAsync("customer123", document);
 {
     Console.WriteLine("array-append:");
     // tag::array-append[]
-    await _collection.MutateInAsync("customer123", specs =>
-        specs.ArrayAppend("purchases.complete", new [] {777})
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.ArrayAppend("public_likes", new [] {"Mike Rutherford"})
     );
-    // purchases.complete is now [339, 976, 442, 666, 777]
+    // public_likes is now ["Georgette Rutherford V", ..., "Laila Ernser", "Mike Rutherford"]
     // end::array-append[]
 }
 
 {
     Console.WriteLine("array-prepend:");
     // tag::array-prepend[]
-    await _collection.MutateInAsync("customer123", specs =>
-        specs.ArrayPrepend("purchases.abandoned", new [] {18})
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.ArrayPrepend("public_likes", new [] {"John Smith"})
     );
-    // purchases.abandoned is now [18, 157, 49, 999]
+    // public_likes is now ["John Smith", "Georgette Rutherford V", ...]
     // end::array-prepend[]
 }
 
@@ -151,8 +174,8 @@ await _collection.UpsertAsync("some_doc",
 {
     Console.WriteLine("array-unique:");
     // tag::array-unique[]
-    await _collection.MutateInAsync("customer123", specs =>
-        specs.ArrayAddUnique("purchases.complete", 95)
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.ArrayAddUnique("public_likes", "Terry Smith")
     );
     // end::array-unique[]
 }
@@ -167,10 +190,19 @@ await _collection.UpsertAsync("some_doc",
 }
 
 {
+    Console.WriteLine("array-replace:");
+    // tag::array-replace[]
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.Replace("public_likes[0]", "Mike Rutherford")
+    );
+    // end::array-replace[]
+}
+
+{
     Console.WriteLine("counter-inc:");
     // tag::counter-inc[]
     ulong increment = 1;
-    var result = await _collection.MutateInAsync("customer123", specs =>
+    var result = await _collection.MutateInAsync("hotel_1368", specs =>
         specs.Increment("logins", increment)
     );
 
@@ -196,7 +228,7 @@ await _collection.UpsertAsync("some_doc",
 {
     Console.WriteLine("create-path:");
     // tag::create-path[]
-    await _collection.MutateInAsync("customer123", specs =>
+    await _collection.MutateInAsync("hotel_1368", specs =>
         specs.Upsert("level_0.level_1.foo.bar.phone", new { num = "311-555-0101", ext = 16 }, createPath: true)
     );
     // end::create-path[]
@@ -206,12 +238,12 @@ async Task Concurrent() {
     Console.WriteLine("concurrent:");
     // tag::concurrent[]
     // thread one
-    await _collection.MutateInAsync("customer123",
-        specs => specs.ArrayAppend("purchases.complete", 99));
+    await _collection.MutateInAsync("hotel_1368",
+        specs => specs.ArrayAppend("public_likes", "Ann Smith"));
 
     // thread two
-    await _collection.MutateInAsync("customer123",
-        specs => specs.ArrayAppend("purchases.abandoned", 101));
+    await _collection.MutateInAsync("hotel_1368",
+        specs => specs.ArrayAppend("reviews", new { author = "Nedra Cronin", content = "Very nice hotel" }));
     // end::concurrent[]
 }
 
@@ -230,5 +262,26 @@ async Task CasAsync() {
 }
 
 await CasAsync();
+
+{
+    Console.WriteLine("xattr-write:");
+    // tag::xattr-write[]
+    await _collection.MutateInAsync("hotel_1368", specs =>
+        specs.Upsert("audit.reviewed_by", "jsmith", createPath: true, isXattr: true)
+    );
+    // end::xattr-write[]
+}
+
+{
+    Console.WriteLine("xattr-read:");
+    // tag::xattr-read[]
+    using var result = await _collection.LookupInAsync("hotel_1368", specs =>
+        specs.Get("audit.reviewed_by", isXattr: true)
+    );
+
+    string reviewer = result.ContentAs<string>(0);
+    WriteLine(reviewer); // jsmith
+    // end::xattr-read[]
+}
     }
 }

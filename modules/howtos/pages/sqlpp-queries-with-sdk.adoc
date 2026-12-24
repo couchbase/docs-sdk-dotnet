@@ -122,6 +122,7 @@ The query service provides an array of options to customize your query. The foll
 | `ScanConsistency(QueryScanConsistency)` | Sets a different scan consistency for this query (NotBounded/RequestPlus). See "Scan Consistency" section below for more details.
 | `Serializer` | Allows setting a different serializer (`ITypeSerializer`) for the deserialization of the rows.
 | `StreamResults(bool)` | If using .NET < 5.0, set this to `true` to stream large (>2Gb) results
+| `Timeout(TimeSpan)` | Sets how long the SDK waits for this query. The default is the `QueryTimeout` client setting. See "Timeout" section for more detail.
 |====
 
 === Scan Consistency
@@ -170,6 +171,21 @@ If the query is marked as readonly, both the server and the SDK can improve proc
 ----
 include::devguide:example$dotnet//N1qlQueries.cs[tag=readonlyexample]
 ----
+
+=== Timeout
+
+Use the `Timeout` option to set how long the SDK waits for a query.
+If you don't set it, the SDK uses the xref:ref:client-settings.adoc#timeout-options-reference[Query Timeout] client setting, which is 75 seconds by default.
+
+[source,csharp,indent=0]
+----
+include::devguide:example$dotnet//N1qlQueries.cs[tag=timeoutexample]
+----
+
+When the time runs out, the SDK throws a `Couchbase.Core.Exceptions.TimeoutException`.
+If the query is marked as readonly, this is an `UnambiguousTimeoutException`, and no data was changed.
+For any other query it can be an `AmbiguousTimeoutException`, which means the statement might have changed data.
+Check the data before you run the statement again.
 
 === Custom JSON Serializer
 

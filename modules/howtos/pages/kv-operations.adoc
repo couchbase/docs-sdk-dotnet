@@ -169,6 +169,23 @@ Timeout can also be set - as in the earlier `Insert` example:
 include::devguide:example$dotnet/KvOperations.cs[tag=getwithtimeout,indent=0]
 ----
 
+[#try-get]
+=== Retrieving documents that might not exist
+
+If your application often looks up documents that do not exist, for example when it uses Couchbase as a cache, use `TryGetAsync()`.
+It returns a result with a `DocumentExists` property, where `GetAsync()` throws a `DocumentNotFoundException`.
+This avoids the overhead of throwing an exception for each miss.
+
+[source,csharp]
+----
+include::devguide:example$dotnet/KvOperations.cs[tag=tryget,indent=0]
+----
+
+Check `DocumentExists` before you call `ContentAs<T>()`, which throws a `DocumentNotFoundException` if there is no document.
+All other failures throw the same exceptions as `GetAsync()`.
+
+To read the expiry or a projection, use `GetAsync()` and catch the `DocumentNotFoundException`.
+
 == Removing
 
 When removing a document, you will have the same concern for durability as with any additive modification to the Bucket:
