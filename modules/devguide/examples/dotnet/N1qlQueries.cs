@@ -47,10 +47,10 @@ public class N1qlQueries
     public async Task QueryResultExample(ICluster cluster)
     {
         // tag::queryresultexample[]
-        var resultDynamic = await cluster.QueryAsync<dynamic>("SELECT t.* FROM `travel-sample` t WHERE t.type='landmark' LIMIT 10");
+        var resultDynamic = await cluster.QueryAsync<dynamic>("SELECT t.* FROM `travel-sample`.inventory.landmark t LIMIT 10");
         IAsyncEnumerable<dynamic> dynamicRows = resultDynamic.Rows;
 
-        var resultPoco = await cluster.QueryAsync<Landmark>("SELECT t.* FROM `travel-sample` t WHERE t.type='landmark' LIMIT 10");
+        var resultPoco = await cluster.QueryAsync<Landmark>("SELECT t.* FROM `travel-sample`.inventory.landmark t LIMIT 10");
         IAsyncEnumerable<Landmark> pocoRows = resultPoco.Rows;
         // end::queryresultexample[]
 
@@ -77,17 +77,17 @@ public class N1qlQueries
     public async Task ScanConsistencyAtPlusExample(ICluster cluster, ICouchbaseCollection collection)
     {
         // tag::atplus[]
-        // create / update document (mutation)
-        var upsertResult = await collection.UpsertAsync("doc1", new { name = "Mike AtPlus", type = "user" });
+        // create / update document (mutation) in the hotel collection of the inventory scope
+        var upsertResult = await collection.UpsertAsync("doc1", new { name = "Hotel AtPlus", city = "San Francisco" });
 
         // create mutation state from mutation results
         var state = MutationState.From(upsertResult);
 
         // use mutation state with query option
         var result = await cluster.QueryAsync<dynamic>(
-            "SELECT t.* FROM `travel-sample` t WHERE t.type=$1",
+            "SELECT t.* FROM `travel-sample`.inventory.hotel t WHERE t.city=$1",
             options => options.ConsistentWith(state)
-                .Parameter("user")
+                .Parameter("San Francisco")
         );
         // end::atplus[]
 
@@ -98,12 +98,12 @@ public class N1qlQueries
         }
 
         // iterate over rows
-        // NOTE: because the query is using AtPlus, the new user will be indexed, but notice
+        // NOTE: because the query is using AtPlus, the new hotel will be indexed, but notice
         // the extra step of creating the 'state' object and passing it in as a 'ConsistentWith' option
         await foreach (var row in result)
         {
             // each row is an instance of the Query<T> call (e.g. dynamic or custom type)
-            var name = row.name;        // "Mike AtPlus"
+            var name = row.name;        // "Hotel AtPlus"
             Console.WriteLine($"{name}");
         }
     }
@@ -111,12 +111,12 @@ public class N1qlQueries
     public async Task ScanConsistencyRequestPlusExample(ICluster cluster, ICouchbaseCollection collection)
     {
         // create / update document (mutation)
-        var upsertResult = await collection.UpsertAsync("doc2", new { name = "Mike RequestPlus", type = "user" });
+        var upsertResult = await collection.UpsertAsync("doc2", new { name = "Hotel RequestPlus", city = "San Francisco" });
 
         // tag::requestplus[]
         var result = await cluster.QueryAsync<dynamic>(
-            "SELECT t.* FROM `travel-sample` t WHERE t.type=$1",
-            options => options.Parameter("user")
+            "SELECT t.* FROM `travel-sample`.inventory.hotel t WHERE t.city=$1",
+            options => options.Parameter("San Francisco")
                 .ScanConsistency(QueryScanConsistency.RequestPlus)
         );
         // end::requestplus[]
@@ -128,11 +128,11 @@ public class N1qlQueries
         }
 
         // iterate over rows
-        // NOTE: because the query is using RequestPlus, the new user will be indexed, but the query may take slightly longer to finish
+        // NOTE: because the query is using RequestPlus, the new hotel will be indexed, but the query may take slightly longer to finish
         await foreach (var row in result)
         {
             // each row is an instance of the Query<T> call (e.g. dynamic or custom type)
-            var name = row.name;        // "Mike RequestPlus"
+            var name = row.name;        // "Hotel RequestPlus"
             Console.WriteLine($"{name}");
         }
     }
@@ -140,12 +140,12 @@ public class N1qlQueries
     public async Task ScanConsistencyNotBoundedExample(ICluster cluster, ICouchbaseCollection collection)
     {
         // create / update document (mutation)
-        var upsertResult = await collection.UpsertAsync("doc3", new { name = "Mike NotBounded", type = "user" });
+        var upsertResult = await collection.UpsertAsync("doc3", new { name = "Hotel NotBounded", city = "San Francisco" });
 
         // tag::notbounded[]
         var result = await cluster.QueryAsync<dynamic>(
-            "SELECT t.* FROM `travel-sample` t WHERE t.type=$1",
-            options => options.Parameter("user")
+            "SELECT t.* FROM `travel-sample`.inventory.hotel t WHERE t.city=$1",
+            options => options.Parameter("San Francisco")
                 .ScanConsistency(QueryScanConsistency.NotBounded)
         );
         // end::notbounded[]
@@ -157,11 +157,11 @@ public class N1qlQueries
         }
 
         // iterate over rows
-        // NOTE: because the query is using NotBounded, the new user may not be indexed yet
+        // NOTE: because the query is using NotBounded, the new hotel may not be indexed yet
         await foreach (var row in result)
         {
             // each row is an instance of the Query<T> call (e.g. dynamic or custom type)
-            var name = row.name;        // "Mike NotBounded"
+            var name = row.name;        // "Hotel NotBounded"
             Console.WriteLine($"{name}");
         }
     }
@@ -170,8 +170,8 @@ public class N1qlQueries
     {
         // tag::namedparameter[]
         var result = await cluster.QueryAsync<dynamic>(
-            "SELECT t.* FROM `travel-sample` t WHERE t.type=$type",
-            options => options.Parameter("type", "landmark")
+            "SELECT t.* FROM `travel-sample`.inventory.landmark t WHERE t.city=$city",
+            options => options.Parameter("city", "Gillingham")
         );
         // end::namedparameter[]
 
@@ -197,8 +197,8 @@ public class N1qlQueries
     {
         // tag::positional[]
         var result = await cluster.QueryAsync<dynamic>(
-            "SELECT t.* FROM `travel-sample` t WHERE t.type=$1",
-            options => options.Parameter("landmark")
+            "SELECT t.* FROM `travel-sample`.inventory.landmark t WHERE t.city=$1",
+            options => options.Parameter("Gillingham")
         );
         // end::positional[]
 

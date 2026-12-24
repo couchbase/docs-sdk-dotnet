@@ -49,7 +49,7 @@ public class KvOperations
 
         {
             // tag::replacewithcas[]
-            var previousResult = await collection.GetAsync("document-key");
+            using var previousResult = await collection.GetAsync("document-key");
             var cas = previousResult.Cas;
 
             var document = new {foo = "bar", bar = "foo"};
@@ -110,7 +110,7 @@ public class KvOperations
 
         {
             // tag::getwithtimeout[]
-            var result = await collection.GetAsync("string-key",
+            using var result = await collection.GetAsync("string-key",
                 options =>
                 {
                     options.Timeout(TimeSpan.FromSeconds(5));
@@ -198,7 +198,7 @@ public class KvOperations
 
         {
             // tag::remove[]
-            var previousResult = await collection.GetAsync("document-key");
+            using var previousResult = await collection.GetAsync("document-key");
 
             await collection.RemoveAsync("document-key",
                 options =>

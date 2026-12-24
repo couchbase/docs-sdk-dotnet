@@ -94,8 +94,11 @@ var tasks = new List<Task<IGetResult>>
 var results = await Task.WhenAll(tasks);
 foreach (var getResult in results)
 {
-    var doc = getResult.ContentAs<dynamic>();
-    //work with the doc returned
+    using (getResult)
+    {
+        var doc = getResult.ContentAs<dynamic>();
+        //work with the doc returned
+    }
 }
 ----
 
@@ -120,7 +123,7 @@ Another handy way of avoiding deadlocks is to not use a synchronization context:
 
 [source,csharp]
 ----
-var result = collection.GetAsync("TheKey").ConfigureAwait(false);
+using var result = await collection.GetAsync("TheKey").ConfigureAwait(false);
 ----
 
 This will configure the Task to not use the synchronization context even if it exists.
@@ -145,7 +148,7 @@ useful where you do not want the main thread to run through the main method befo
 [source,csharp]
 ----
 // collection of things that will complete in the future
-var tasks = new List<Task>();
+var tasks = new List<Task<IGetResult>>();
 
 // create tasks to be executed concurrently
 // NOTE: these tasks have not yet been scheduled
@@ -161,6 +164,6 @@ await Task.WhenAll(tasks);
 // can iterate task list to get results
 foreach (var task in tasks)
 {
-    var result = task.Result;
+    using var result = task.Result;
 }
 ----

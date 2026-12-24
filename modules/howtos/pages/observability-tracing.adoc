@@ -129,10 +129,10 @@ If you want to set a parent for a SDK request, you can do it in the respective `
 
 [source,csharp]
 ----
-var  result = collection.GetAsync(
-    "my-doc", 
-    GetOptions().RequestSpan(parentSpan)
-)
+using var result = await collection.GetAsync(
+    "my-doc",
+    options => options.RequestSpan(parentSpan)
+);
 ----
 
 

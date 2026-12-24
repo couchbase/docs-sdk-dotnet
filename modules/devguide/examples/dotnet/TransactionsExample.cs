@@ -409,7 +409,7 @@ namespace CouchbaseDocs.Examples.Howtos.TransactionsExample;
                         new QueryOptions()).ConfigureAwait(false);
 
                     var documentKey = "a document key involved in the transaction";
-                    var getResult = await _collection.GetAsync(documentKey).ConfigureAwait(false);
+                    using var getResult = await _collection.GetAsync(documentKey).ConfigureAwait(false);
                 }
                 else
                 {

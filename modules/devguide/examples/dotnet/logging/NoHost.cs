@@ -22,9 +22,7 @@ namespace Couchbase.Examples.Logging.NoHost
                 WithPasswordAuthentication("Administrator", "password").
                 WithLogging(loggerFactory);
 
-            var cluster = Cluster.ConnectAsync("couchbase://10.112.211.101", clusterOptions).
-                GetAwaiter().
-                GetResult();
+            var cluster = await Cluster.ConnectAsync("couchbase://10.112.211.101", clusterOptions);
             // end::non-host[]
         }
     }

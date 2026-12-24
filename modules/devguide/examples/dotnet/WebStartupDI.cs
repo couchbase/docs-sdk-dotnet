@@ -23,6 +23,11 @@ namespace Couchbase.Docs.Examples.Howtos.DependencyInjection.WebStartup
             services.AddControllers();
 
             services.AddCouchbase(Configuration.GetSection("Couchbase"));
+
+            var credentials = Configuration.GetSection("ClusterCredentials");
+            services.Configure<ClusterOptions>(options =>
+                options.WithPasswordAuthentication(credentials["UserName"], credentials["Password"]));
+
             services.AddCouchbaseBucket<INamedBucketProvider>("");
         }
           // end::configureservices[]

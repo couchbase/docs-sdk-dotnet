@@ -14,7 +14,7 @@ include::{version-common}@sdk:shared:partial$sdk-xattr-overview.adoc[tag=virtual
 
 [source,C#,indent=0]
 ----
-var result = await collection.LookupInAsync(key, new List<LookupInSpec>
+using var result = await collection.LookupInAsync(key, new List<LookupInSpec>
 {
     LookupInSpec.Get("$document.exptime", true)
 });

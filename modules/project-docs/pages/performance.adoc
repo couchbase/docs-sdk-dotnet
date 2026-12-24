@@ -40,7 +40,7 @@ var bucket = await cluster.BucketAsync(bucketName).ConfigureAwait(false);
 var collection = bucket.DefaultCollection();
 
 // Again disable the context when awaiting the Task
-var result = await collection.GetAsync("key1").ConfigureAwait(false);
+using var result = await collection.GetAsync("key1").ConfigureAwait(false);
 ----
 
 In the code above, we connect to the Couchbase server and then open a bucket. 
@@ -75,6 +75,14 @@ A better way to do this is to fetch the entire list asynchronously as a batch:
 var tasks = Enumerable.Range(1, 100).Select(i => collection.GetAsync($"key{i}"));
 
 var results = await Task.WhenAll(tasks).ConfigureAwait(false);
+
+foreach (var result in results)
+{
+    using (result)
+    {
+        // work with the result
+    }
+}
 ----
 
 When done in this manner, the keys and response will be sent and received out-of-order: "key2, "key10", "key3"...
@@ -99,7 +107,7 @@ var keys = Enumerable.Range(1, 100).Select(i => $"key{i}");
 #if NET6_0_OR_GREATER
 await Parallel.ForEachAsync(keys, async (key, cancellationToken) => {
 
-    var result = await collection.GetAsync(key).ConfigureAwait(false);
+    using var result = await collection.GetAsync(key).ConfigureAwait(false);
 }).ConfigureAwait(false);
 #endif
 ----
@@ -122,9 +130,9 @@ var partions = keys.Chunk(10);
 
 foreach (var partition in partions)
 {
-    await Parallel.ForEachAsync(keys, async (key, cancellationToken) => {
+    await Parallel.ForEachAsync(partition, async (key, cancellationToken) => {
 
-        var result = await collection.GetAsync(key).ConfigureAwait(false);
+        using var result = await collection.GetAsync(key).ConfigureAwait(false);
         _outputHelper.WriteLine(key);
     }).ConfigureAwait(false);
 }
