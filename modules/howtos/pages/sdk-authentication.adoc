@@ -149,6 +149,7 @@ becomes:
 include::devguide:example$dotnet/Auth.cs[tag=tls-after,indent=0]
 ----
 
+[#trusting-custom-server-ca-certificates]
 === Trusting Custom Server CA Certificates
 
 Previously, server CA certificates and client certificates were often mixed together in `X509CertificateFactory`.
@@ -169,6 +170,14 @@ Or configure the factory directly inside `WithTlsSettings()`:
 [source,csharp]
 ----
 include::devguide:example$dotnet/Auth.cs[tag=trust-server-ca-factory,indent=0]
+----
+
+If you have the CA certificate as a string instead of a file, load it with `ImportFromPem()`.
+In this sample, `caPem` is a string that holds the certificate text, including the `BEGIN CERTIFICATE` and `END CERTIFICATE` lines.
+
+[source,csharp]
+----
+include::devguide:example$dotnet/Auth.cs[tag=trust-server-ca-string,indent=0]
 ----
 
 === TlsSettings Properties Reference

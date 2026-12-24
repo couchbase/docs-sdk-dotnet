@@ -280,6 +280,8 @@ The next step is to enable encryption and import the certificate.
 include::devguide:example$dotnet/ManagingConnections.cs[tag=enableTls,indent=0]
 ----
 
+To trust a CA certificate that your code loads from a file or a string, see xref:howtos:sdk-authentication.adoc#trusting-custom-server-ca-certificates[Trusting Custom Server CA Certificates].
+
 ==== Importing the Certificate into Windows
 
 For development, do the following steps to install the certificate:

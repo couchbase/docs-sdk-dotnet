@@ -231,6 +231,20 @@ public class Auth
         }
 
         {
+            var caPem = "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----";
+
+            // tag::trust-server-ca-string[]
+            var serverCaCerts = new X509Certificate2Collection();
+            serverCaCerts.ImportFromPem(caPem);
+
+            var options = new ClusterOptions()
+                .WithConnectionString("couchbases://your-ip")
+                .WithPasswordAuthentication("Administrator", "password")
+                .WithTrustedServerCertificates(serverCaCerts);
+            // end::trust-server-ca-string[]
+        }
+
+        {
             // tag::precedence-warning[]
             // Don't do this. WithPasswordAuthentication sets an explicit Authenticator
             // which takes precedence over the cert factory below — the SDK connects with
