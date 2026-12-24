@@ -34,7 +34,7 @@ Console.WriteLine(report);
 
 You will see an output similar to this:
 
-[source,JavaScript,indent=0]
+[source,json,indent=0]
 ----
 {
   "id": "174ad024-43d4-410c-9d80-61788b4f3bf4",
@@ -81,7 +81,7 @@ Bucket level services like key/value will have a bucket name as scope, while clu
 include::{version-common}@sdk:shared:partial$health-check.adoc[tag="diag"]
 
 
-[source,javascript]
+[source,C#]
 ----
 IDiagnosticsReport diagnosticsReport = await cluster.DiagnosticsAsync();
 
@@ -93,7 +93,7 @@ Console.WriteLine(diagnosticsReport);
 
 You will see an output similar to this:
 
-[source,JavaScript,indent=0]
+[source,json,indent=0]
 ----
 {
   "id": "b084360a-82b1-4602-b983-281d3cc11b3b",
