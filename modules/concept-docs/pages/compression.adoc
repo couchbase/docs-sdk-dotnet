@@ -75,60 +75,11 @@ It is therefore not recommended to implement a different compression algorithm f
 
 == Limits
 
-The document must be below 20MiB in size in both compressed and uncompressed form.
-Compression is available in Couchbase Capella, and in the Enterprise Edition of self-managed Couchbase Server.
-
-[TIP]
-====
-This size limit is enforced by Couchbase Server; in practice it will affect very few users, as most JSON documents are considerably smaller.
-A compressed document of just under 20MB, which is greater than 20,971,520 bytes (20 MiB) when uncompressed, will be rejected by the server as follows:
-
-* Couchbase Server decompresses the document to check that it is valid JSON, and is correctly compressed with _Snappy_, and at this point measures it against `max data size` (20 MiB).
-* If the decompressed value's size exceeds this limit, the mutation is failed with a "too big" error code (E2BIG code 3).
-
-Therefore, where necessary, enforce document size limits in your application on _uncompressed_ documents.
-====
-
+include::{version-common}@sdk:shared:partial$compression.adoc[tag=limits]
 
 == Operating Modes (Server-side)
 
-The three modes in which compression can be used -- "off", "passive", and "active" -- are configured per bucket in the configuration settings on the cluster.
-
-.Compression Operating Modes
-[#compression-operating-modes]
-|===
-| | *OFF* | *PASSIVE* | *ACTIVE*
-
-| Negotiating SNAPPY
-| acknowledge
-| acknowledge
-| acknowledge
-
-| Sending compressed data when SNAPPY feature *enabled*
-| accept, and store uncompressed in memory
-| accept
-| accept
-
-| Sending compressed data when SNAPPY feature *disabled*
-| reject as invalid
-| reject as invalid
-| reject as invalid
-
-| Sending uncompressed data
-| accept, and store uncompressed in memory
-| accept, and store uncompressed in memory
-| accept, and might compress in the background
-
-| Receiving data which were previously compressed on the server
-| server inflates and sends plain data
-| server sends compressed data
-| server sends compressed data
-
-| Receiving data which were *not* previously compressed on the server
-| server sends plain data
-| server sends plain data
-| server might send compressed data (the compression is done in the background on the server)
-|===
+include::{version-common}@sdk:shared:partial$compression.adoc[tag=operating-modes]
 
 
 == Compression for .NET SDK 3.4.10 to 3.5.1

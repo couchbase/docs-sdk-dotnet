@@ -21,8 +21,7 @@
 // see .NET doc on this
 
 
-From batching and reactive APIs, to unit tests and handling errors.
-There's plenty that can be done to remove bottlenecks in development and in performance, and this page can be your checklist of areas not to neglect as you develop your app.
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=intro]
 
 
 
@@ -59,10 +58,11 @@ include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=timeout-mor
 
 === Concurrency and Async APIs
 
-// ....this paragraph different for each SDK.
+Operations in the {name-sdk} return a `Task`, which you await with the `await` keyword.
+Await each operation instead of blocking the calling thread with `Task.Result` or `Task.Wait`.
+To run a group of operations concurrently, use `Task.WhenAll`.
 
-We recommend using the reactive API over the `CompletableFuture` counterpart.
-See the xref:howtos:concurrent-async-apis.adoc[Async & Reactive APIs page] for discussion and practical examples.
+See the xref:howtos:concurrent-async-apis.adoc[Async and Batching APIs page] for further discussion and practical examples.
 
 
 
@@ -90,11 +90,7 @@ Advanced zone aware....
 
 == Error Handling
 
-Best practices for error handling in Java depend somewhat upon your choice of API: 
-blocking, asynchronous, or reactive, as covered in the xref:howtos:concurrent-async-apis.adoc[async and reactive API guide].
-// That guide also covers how errors are actually returned (e.g. via `Try`, `Future`, or `Mono`) and handled.
-See also the xref:howtos:error-handling.adoc[error handling guide],
-which covers specific errors, along with a broader look at error handling strategies.
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tags=error-handling;!error-handling-api]
 
 
 
@@ -129,7 +125,7 @@ include::{version-common}@sdk:shared:partial$errors.adoc[tag=observability]
 
 == Testing
 
-Integrate developing with the {name-sdk} into your accustomed test framework.
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=testing]
 
 
 
