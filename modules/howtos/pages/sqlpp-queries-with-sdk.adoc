@@ -147,6 +147,7 @@ The query service provides an array of options to customize your query. The foll
 | `Serializer` | Allows setting a different serializer (`ITypeSerializer`) for the deserialization of the rows.
 | `StreamResults(bool)` | If using .NET < 5.0, set this to `true` to stream large (>2Gb) results
 | `Timeout(TimeSpan)` | Sets how long the SDK waits for this query. The default is the `QueryTimeout` client setting. See "Timeout" section for more detail.
+| `UseReplica(bool?)` | Allows the query to read documents from replicas when the active copy is unavailable. If you do not set it, the cluster's setting applies. See "Read from Replica" section for more detail.
 |====
 
 === Scan Consistency
@@ -210,6 +211,19 @@ When the time runs out, the SDK throws a `Couchbase.Core.Exceptions.TimeoutExcep
 If the query is marked as readonly, this is an `UnambiguousTimeoutException`, and no data was changed.
 For any other query it can be an `AmbiguousTimeoutException`, which means the statement might have changed data.
 Check the data before you run the statement again.
+
+=== Read from Replica
+
+include::{version-common}@sdk:shared:partial$query-read-from-replica.adoc[tag=intro]
+
+[source,csharp]
+----
+include::devguide:example$dotnet//N1qlQueries.cs[tag=usereplicaexample,indent=0]
+----
+
+include::{version-common}@sdk:shared:partial$query-read-from-replica.adoc[tag=details]
+
+If the cluster runs a version earlier than Couchbase Server 7.6, the SDK throws a `FeatureNotAvailableException`.
 
 === Custom JSON Serializer
 
