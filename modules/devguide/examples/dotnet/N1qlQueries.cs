@@ -25,6 +25,15 @@ public class N1qlQueries
         // end::timeoutexample[]
     }
 
+    public async Task UseReplicaExample(ICluster cluster)
+    {
+        // tag::usereplicaexample[]
+        var result = await cluster.QueryAsync<dynamic>(
+            "SELECT a.* FROM `travel-sample`.inventory.airline a WHERE a.country = 'France'",
+            options => options.UseReplica(true));
+        // end::usereplicaexample[]
+    }
+
     public async Task ClientContextIdExample(ICluster cluster)
     {
         // tag::clientcontextexample[]

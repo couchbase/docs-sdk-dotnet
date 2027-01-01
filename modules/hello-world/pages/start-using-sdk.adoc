@@ -275,7 +275,7 @@ Like `Replace`, `Remove` also optionally takes the xref:howtos:kv-operations.ado
 
 == Data Modeling
 
-include::{version-common}@sdk:shared:partial$start-using-sdk.adoc[tag=data-model]
+include::{version-common}@sdk:shared:partial$start-using-sdk.adoc[tag=data-model-1]
 
 
 
