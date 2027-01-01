@@ -107,6 +107,25 @@ include::devguide:example$dotnet/Auth.cs[tag=cert-rotate-manual,indent=0]
 You may experience brief disruptions to HTTP requests in-flight during the `HttpMessageHandler`'s reconfiguration.
 Existing KV connections are not closed or re-authenticated, they continue using the old certificate until they are recycled by the connection pool.
 
+include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=jwt-auth]
+
+[source,csharp]
+----
+include::devguide:example$dotnet/Auth.cs[tag=jwt-connect,indent=0]
+----
+
+`WithJwtAuthentication()` automatically sets `EnableTls = true`.
+
+NOTE: `JwtAuthenticator` has an interface stability of xref:project-docs:compatibility.adoc#interface-stability[Uncommitted], so it may change in a later release.
+
+include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=jwt-refresh]
+
+[source,csharp]
+----
+include::devguide:example$dotnet/Auth.cs[tag=jwt-refresh,indent=0]
+----
+
+
 == Runtime Authenticator Swapping
 
 `cluster.Authenticator(newAuthenticator)` replaces the active authenticator on a live cluster without tearing down the connection.
@@ -125,6 +144,8 @@ Attempting to switch to `CertificateAuthenticator` (or vice versa) throws `Inval
 
 * **For `PasswordAuthenticator` and `CertificateAuthenticator`:** new credentials apply to new connections only.
 Existing connections keep using the old credentials until they are naturally recycled.
+
+* **For `JwtAuthenticator`:** the new token applies to new connections and new HTTP requests, and the SDK also re-authenticates existing KV connections with it.
 
 
 [#tls-settings]
