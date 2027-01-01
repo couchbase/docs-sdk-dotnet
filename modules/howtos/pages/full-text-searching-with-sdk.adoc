@@ -131,8 +131,9 @@ If you're not getting the results you expect, check the index definition.
 
 == Consistency
 
-Like the Couchbase Query Service,
-Search Service allows `RequestPlus` queries -- _Read-Your-Own_Writes (RYOW)_ consistency, ensuring results contain information from updated indexes:
+The Search Service can wait for your own recent writes to be indexed before it returns results.
+This is _read-your-own-writes (RYOW)_ consistency.
+To use it, pass the `MutationState` from those writes to `ConsistentWith`:
 
 [source,csharp]
 ----
