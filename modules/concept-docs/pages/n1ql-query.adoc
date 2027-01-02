@@ -23,8 +23,8 @@ Do not turn off the `AdHoc` flag for _every_ query to Server 6.0 and earlier, si
 var result = await cluster.QueryAsync<dynamic>(
     "select count(*) from `travel-sample`.inventory.airport where country = ?",
     options =>
-        options.Parameter("Country")
-        .AdHoc(false);
+        options.Parameter("France")
+        .AdHoc(false)
 );
 ----
 
@@ -87,10 +87,10 @@ You can also create and define indexes in the SDK using:
 
 [source,csharp]
 ----
-var bucketManager = bucket.CreateManager();
-await bucketManager.CreateN1qlPrimaryIndexAsync();
-await bucketManager.CreateN1qlIndexAsync("index_name", new string[] { "name" })
-await bucketManager.CreateN1qlIndexAsync("index_email", new string[] { "email" })
+var indexManager = cluster.QueryIndexes;
+await indexManager.CreatePrimaryIndexAsync("travel-sample");
+await indexManager.CreateIndexAsync("travel-sample", "index_name", new[] { "name" });
+await indexManager.CreateIndexAsync("travel-sample", "index_email", new[] { "email" });
 ----
 
 
@@ -116,12 +116,15 @@ Building deferred indexes can also be done via the SDK:
 
 [source,csharp]
 ----
-var bucketManager = bucket.CreateManager();
-await bucketManager.CreateN1qlPrimaryIndexAsync(defer = true);
-await bucketManager.CreateN1qlIndexAsync("ix_name", defer = true, new string[] { "name" });
-await bucketManager.CreateN1qlIndexAsync("ix_email", defer = true, new string[] { "email" });
-await bucketManager.BuildN1qlDeferredIndexesAsync();
-await bucketManager.WatchN1qlIndexes(new List<string> { "ix_name", "ix_email", "#primary"}, TimeSpan.FromSeconds(2));
+var indexManager = cluster.QueryIndexes;
+await indexManager.CreatePrimaryIndexAsync("travel-sample", options => options.Deferred(true));
+await indexManager.CreateIndexAsync("travel-sample", "ix_name", new[] { "name" }, options => options.Deferred(true));
+await indexManager.CreateIndexAsync("travel-sample", "ix_email", new[] { "email" }, options => options.Deferred(true));
+await indexManager.BuildDeferredIndexesAsync("travel-sample");
+await indexManager.WatchIndexesAsync(
+    "travel-sample",
+    new[] { "ix_name", "ix_email", "#primary" },
+    options => options.Timeout(TimeSpan.FromSeconds(2)));
 ----
 
 
@@ -148,16 +151,17 @@ Consider the following snippet:
 
 var randomNumber = new Random().Next(0, 10000000);
 
-bucket.Upsert($"user:{randomNumber}", new {
+await collection.UpsertAsync($"user:{randomNumber}", new {
     name = "Brass Doorknob",
     email = "brass.doorknob@juno.com",
     random = randomNumber
 });
 
-var query = new QueryRequest("SELECT name, email, random, META(default).id FROM default WHERE $1 IN name'")
-    .AddPositionalParamter("Brass");
-
-var result = bucket.Query<dynamic>(query);
+var result = await cluster.QueryAsync<dynamic>(
+    "SELECT name, email, random, META().id FROM `travel-sample`.inventory.airport WHERE $1 IN name",
+    options => options
+        .Parameter("Brass")
+);
 ----
 
 The above query may not return the newly inserted document because it has not yet been indexed.
@@ -167,12 +171,13 @@ If the above code is modified to use _RequestPlus_, query processing will wait u
 
 [source,csharp]
 ----
-var query = new QueryRequest("SELECT name, email, random, META(default).id FROM default WHERE $1 IN name'")
-    .AddPositionalParamter("Brass")
-    // If this line is removed, the latest 'random' field might not be present
-    .ScanConsistency(ScanConsistency.RequestPlus);
-
-var result = bucket.Query<dynamic>(query);
+var result = await cluster.QueryAsync<dynamic>(
+    "SELECT name, email, random, META().id FROM `travel-sample`.inventory.airport WHERE $1 IN name",
+    options => options
+        .Parameter("Brass")
+        // If this line is removed, the latest 'random' field might not be present
+        .ScanConsistency(QueryScanConsistency.RequestPlus)
+);
 ----
 
 This gives the application developer more control over the balance between performance (latency) and consistency,
