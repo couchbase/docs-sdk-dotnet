@@ -67,7 +67,7 @@ In support of .NET Core, the client can now be configured using JSON config file
 Below is an example of how `appsettings.json` can be coded for cluster options.
 Note, the key `ClusterOptions` is simply a name of an object and can be anything you may want it to be.
 
-[source,csharp]
+[source,json]
 ----
 {
   "Logging": {
@@ -82,7 +82,7 @@ Note, the key `ClusterOptions` is simply a name of an object and can be anything
     "ConnectionString": "couchbase://localhost",
     "UserName": "user",
     "Password": "password",
-    "BucketName" : "travel-sample"
+    "Buckets": ["travel-sample"]
   }
 }
 ----
@@ -99,9 +99,9 @@ The options can now be made accessible through any services as below:
 
 [source,csharp]
 ----
-public CustomService ( IOptions<ClusterOptions> clusterOptions)
+public CustomService(IOptions<ClusterOptions> clusterOptions)
 {
-    var bucketName = clusterOptions.BucketName;
+    var bucketName = clusterOptions.Value.Buckets.First();
 }
 ----
 The "travel-sample" bucket is opened using any of the overridden defaults.
@@ -522,9 +522,8 @@ var options = new ClusterOptions()
         ErrorThresholdPercentage = 25,
         SleepWindow = TimeSpan.FromSeconds(1),
         RollingWindow = TimeSpan.FromMinutes(2)
-
     }
-}
+};
 ----
 
 The properties of a circuit breaker are described below.
@@ -721,7 +720,7 @@ var clusterOptions = new ClusterOptions();
       thresholdOptions.WithKvThreshold(TimeSpan.FromMilliseconds(500));
       thresholdOptions.WithQueryThreshold(TimeSpan.FromSeconds(1));
       thresholdOptions.WithSearchThreshold(TimeSpan.FromSeconds(1));
-      thresholdOptions.WithViewThreshold(TimeSpan.FromSeconds(1));
+      thresholdOptions.WithViewsThreshold(TimeSpan.FromSeconds(1));
       thresholdOptions.WithAnalyticsThreshold(TimeSpan.FromSeconds(1));
   });
 ----
