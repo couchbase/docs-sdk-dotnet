@@ -32,7 +32,7 @@ in .NET SDK 3.x, Analytics queries are submitted using the Cluster reference, no
 ----
 var result = await cluster.AnalyticsQueryAsync<dynamic>("SELECT \"hello\" as greeting;");
 
-foreach (var row in result.Rows)
+await foreach (var row in result.Rows)
 {
     Console.WriteLine(row.greeting);
 }
@@ -53,16 +53,16 @@ The query may be performed with positional parameters:
 
 [source,csharp]
 ----
-var result = await cluster.AnalyticsQueryAsync<dynamic>("select airportname, country from airports where country = ?;")
-    .AddPositionalParameter("France");
+var result = await cluster.AnalyticsQueryAsync<dynamic>("select airportname, country from airports where country = ?;",
+    options => options.Parameter("France"));
 ----
 
 Alternatively, the query may be performed with named parameters:
 
 [source,csharp]
 ----
-var result = await cluster.AnalyticsQueryAsync<dynamic>("select airportname, country from airports where country = $country;")
-    .AddNamedParameter("country", "France");
+var result = await cluster.AnalyticsQueryAsync<dynamic>("select airportname, country from airports where country = $country;",
+    options => options.Parameter("country", "France"));
 ----
 
 NOTE: As timeouts are propagated to the server by the client, a timeout set on the client side may be used to stop the processing of a request, in order to save system resources.
@@ -91,8 +91,8 @@ Here, we give the request priority over others, and set a custom, server-side ti
 var result = await cluster.AnalyticsQueryAsync<dynamic>("select airportname, country from airports where country = 'France';",
     options =>
     {
-        options.WithPriority(true);
-        options.WithTimeout(TimeSpan.FromSeconds(100));
+        options.Priority(true);
+        options.Timeout(TimeSpan.FromSeconds(100));
     }
 );
 ----
@@ -111,19 +111,16 @@ try
 {
     var result = await cluster.AnalyticsQueryAsync<dynamic>("SELECT \"hello\" as greeting;");
 
-    if (result.Rows.Any()) // check there are results
+    await foreach (var row in result.Rows)
     {
-        foreach (var row in result.Rows)
-        {
-            Console.WriteLine($"Greeting: {row.greeting}");
-        }
+        Console.WriteLine($"Greeting: {row.greeting}");
     }
 }
-catch (AnalyticsException exception)
+catch (CouchbaseException exception) when (exception.Context is AnalyticsErrorContext { Errors: not null } context)
 {
-    foreach (var error in exception.Errors)
+    foreach (var error in context.Errors)
     {
-        Console.WriteLine($”Error: {error.Message}”);
+        Console.WriteLine($"Error: {error.Message}");
     }
 }
 ----
@@ -145,17 +142,23 @@ Moving these to error reference doc
 
 === MetaData
 
-The `Metrics` object contains useful metadata, such as `ElapsedTime`, and `ResultCount`.
+The `Metrics` object contains useful metadata, such as `ElaspedTime`, and `ResultCount`.
+Read the rows first, because the metadata arrives after them.
 Here is a snippet using several items of metadata
 
 [source,csharp]
 ----
 var result = await cluster.AnalyticsQueryAsync<dynamic>("SELECT \"hello\" as greeting;");
 
-Console.WriteLine($”Elapsed time: {result.MetaData.Metrics.ElapsedTime}”);
-Console.WriteLine($”Execution time: {result.MetaData.Metrics.ExecutionTime}”);
-Console.WriteLine($”Result count: {result.MetaData.Metrics.ResultCount}”);
-Console.WriteLine($”Error count: {result.MetaData.Metrics.ErrorCount}”);
+await foreach (var row in result.Rows)
+{
+    Console.WriteLine(row.greeting);
+}
+
+Console.WriteLine($"Elapsed time: {result.MetaData.Metrics.ElaspedTime}");
+Console.WriteLine($"Execution time: {result.MetaData.Metrics.ExecutionTime}");
+Console.WriteLine($"Result count: {result.MetaData.Metrics.ResultCount}");
+Console.WriteLine($"Error count: {result.MetaData.Metrics.ErrorCount}");
 ----
 
 For a listing of available `Metrics` in `MetaData`, see the xref:concept-docs:analytics-for-sdk-users.adoc[Understanding Analytics] SDK doc.
