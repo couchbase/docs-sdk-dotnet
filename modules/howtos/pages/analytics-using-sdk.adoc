@@ -143,11 +143,17 @@ Moving these to error reference doc
 === MetaData
 
 The `Metrics` object contains useful metadata, such as `ElaspedTime`, and `ResultCount`.
+Read the rows first, because the metadata arrives after them.
 Here is a snippet using several items of metadata
 
 [source,csharp]
 ----
 var result = await cluster.AnalyticsQueryAsync<dynamic>("SELECT \"hello\" as greeting;");
+
+await foreach (var row in result.Rows)
+{
+    Console.WriteLine(row.greeting);
+}
 
 Console.WriteLine($"Elapsed time: {result.MetaData.Metrics.ElaspedTime}");
 Console.WriteLine($"Execution time: {result.MetaData.Metrics.ExecutionTime}");
