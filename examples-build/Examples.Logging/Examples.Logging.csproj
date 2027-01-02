@@ -2,7 +2,7 @@
 
   <!--
     Cross-platform logging examples (generic host + non-host). The Windows-only
-    full-.NET-Framework log4net sample lives under howtos/examples/logging/windows
+    full-.NET-Framework log4net sample lives under devguide/examples/dotnet/logging/windows
     and builds separately via examples-build/WindowsOnly/WindowsOnly.sln.
   -->
   <ItemGroup>
@@ -13,8 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../../modules/howtos/examples/logging/*.cs" />
-    <Compile Include="../../modules/devguide/examples/dotnet/logging/DebugLevel.cs" />
+    <Compile Include="../../modules/devguide/examples/dotnet/logging/*.cs" />
   </ItemGroup>
 
 </Project>

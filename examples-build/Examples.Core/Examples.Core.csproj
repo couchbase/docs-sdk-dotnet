@@ -18,21 +18,16 @@
 
   <!--
     The example .cs files live under modules/<m>/examples (Antora needs them there).
-    Non-recursive globs pick up every loose snippet in each examples root: this now
-    includes the main-SDK Transactions, Search, RangeScan and SubDocument examples.
-    The non-recursive glob deliberately does NOT descend into howtos/examples/logging
-    (built by the Examples.Logging project). EncryptingUsingSdk.cs is excluded because
-    it needs the separate encryption package (Examples.Encryption). devguide is listed
-    explicitly because most of its files are orphaned and out of scope.
+    Non-recursive globs pick up every loose snippet in devguide/examples/dotnet, so
+    the logging folder is not included (built by the Examples.Logging project).
+    EncryptingUsingSdk.cs is excluded because it needs the separate encryption package
+    (Examples.Encryption). StartUsingCapella.cs is excluded because it declares the
+    same class as Cloud/Cloud.cs, which is the file the docs include.
   -->
   <ItemGroup>
-    <Compile Include="../../modules/hello-world/examples/*.cs" />
     <Compile Include="../../modules/concept-docs/examples/*.cs" />
-    <Compile Include="../../modules/howtos/examples/*.cs"
-             Exclude="../../modules/howtos/examples/EncryptingUsingSdk.cs" />
-    <Compile Include="../../modules/devguide/examples/dotnet/Analytics.cs" />
-    <Compile Include="../../modules/devguide/examples/dotnet/ConnectionBase.cs" />
-    <Compile Include="../../modules/devguide/examples/dotnet/TransactionsExample.cs" />
+    <Compile Include="../../modules/devguide/examples/dotnet/*.cs"
+             Exclude="../../modules/devguide/examples/dotnet/EncryptingUsingSdk.cs;../../modules/devguide/examples/dotnet/StartUsingCapella.cs" />
     <Compile Include="../../modules/devguide/examples/dotnet/Cloud/Cloud.cs" />
   </ItemGroup>
 

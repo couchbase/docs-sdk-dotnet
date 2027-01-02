@@ -7,19 +7,18 @@ The example `.cs` files live under `modules/<module>/examples/` (Antora resolves
 
 | Put the file in… | Compiled by | Pickup |
 |---|---|---|
-| `modules/hello-world/examples/` | `Examples.Core` | automatic (glob) |
 | `modules/concept-docs/examples/` | `Examples.Core` | automatic (glob) |
-| `modules/howtos/examples/` | `Examples.Core` | automatic (glob) |
-| `modules/howtos/examples/logging/` | `Examples.Logging` | automatic (glob) |
-| `modules/devguide/examples/dotnet/` | `Examples.Core` | **manual** — add a `<Compile Include>` line |
-| `modules/howtos/examples/logging/windows/` | `WindowsOnly` | **manual** — add a `<Compile Include>` line |
+| `modules/devguide/examples/dotnet/` | `Examples.Core` | automatic (glob) |
+| `modules/devguide/examples/dotnet/logging/` | `Examples.Logging` | automatic (glob) |
+| `modules/devguide/examples/dotnet/Cloud/` | `Examples.Core` | **manual** — add a `<Compile Include>` line |
+| `modules/devguide/examples/dotnet/logging/windows/` | `WindowsOnly` | **manual** — add a `<Compile Include>` line |
 
 The globs are non-recursive: a file only joins a project if it sits directly in that
-folder. Subfolders and `devguide` are listed file-by-file.
+folder. Subfolders are listed file-by-file.
 
 Two files need a non-core dependency set, so they are routed explicitly:
 
-- `Examples.Encryption` — `howtos/examples/EncryptingUsingSdk.cs` (excluded from `Core`).
+- `Examples.Encryption` — `devguide/examples/dotnet/EncryptingUsingSdk.cs` (excluded from `Core`).
 - `WindowsOnly` — the full-.NET-Framework log4net sample (Windows-only, builds separately).
 
 If a new file needs a package other than the core SDK, exclude it from `Examples.Core`
