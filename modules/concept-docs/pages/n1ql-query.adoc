@@ -115,7 +115,7 @@ var indexManager = cluster.QueryIndexes;
 await indexManager.CreatePrimaryIndexAsync("travel-sample", options => options.Deferred(true));
 await indexManager.CreateIndexAsync("travel-sample", "ix_name", new[] { "name" }, options => options.Deferred(true));
 await indexManager.CreateIndexAsync("travel-sample", "ix_email", new[] { "email" }, options => options.Deferred(true));
-await indexManager.BuildDeferredIndexesAsync("travel-sample");
+await cluster.QueryAsync<dynamic>("BUILD INDEX ON `travel-sample`(`#primary`, `ix_name`, `ix_email`)");
 await indexManager.WatchIndexesAsync(
     "travel-sample",
     new[] { "ix_name", "ix_email", "#primary" },
