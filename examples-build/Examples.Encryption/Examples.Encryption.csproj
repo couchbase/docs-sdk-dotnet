@@ -7,7 +7,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../../modules/howtos/examples/EncryptingUsingSdk.cs" />
+    <Compile Include="../../modules/devguide/examples/dotnet/EncryptingUsingSdk.cs" />
   </ItemGroup>
 
 </Project>
